@@ -1,0 +1,311 @@
+/* About page: paper, bright ink, and a hand that is not quite steady. */
+.yt-about {
+  --paper: #fbfaf6;
+  --ink: #14110f;
+  --ink-soft: #5b5550;
+  --line: rgba(20, 17, 15, 0.14);
+
+  --mustard: #f5ef34;
+  --tang: #ff985a;
+  --salmon: #ff7f90;
+  --pony: #ff4fbf;
+  --lichen: #5cdfea;
+  --lapis: #6b5bd2;
+  --bengal: #ff6e63;
+  --yam: #ffb587;
+  --mint: #7ce0b3;
+  --gold: #f5c542;
+
+  --cat-fur: #ffb587;
+  --cat-collar: #5cdfea;
+  --cat-eye: #1a7a6a;
+  --terra: #d4552f;
+
+  position: relative;
+  isolation: isolate;
+  background-color: var(--paper);
+  background-image: radial-gradient(120% 70% at 50% -10%, #ffffff 0%, rgba(255, 255, 255, 0) 60%);
+  color: var(--ink);
+  overflow-x: clip;
+}
+.yt-about__content {
+  position: relative;
+  z-index: 1;
+}
+
+.yt-about .about-hand {
+  font-family: 'Caveat', 'Segoe Script', cursive;
+  letter-spacing: 0.01em;
+}
+html[lang='ar'] .yt-about .about-hand {
+  font-family: 'Aref Ruqaa', 'Alexandria', serif;
+  letter-spacing: 0;
+}
+
+.yt-about .about-serif {
+  font-family: 'Playfair Display', 'Alexandria', Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+}
+
+.yt-about .about-mono {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+html[lang='ar'] .yt-about .about-mono {
+  font-family: 'Alexandria', system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.yt-about .about-soft {
+  color: var(--ink-soft);
+}
+.yt-about .about-rule {
+  border-color: var(--line);
+}
+
+/* ---------------------------------------------------------------- chips */
+.yt-about .about-chip {
+  --chip: var(--mustard);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--chip) 65%, var(--ink));
+  background: color-mix(in srgb, var(--chip) 34%, #ffffff);
+  color: color-mix(in srgb, var(--chip) 25%, var(--ink));
+  padding: 0.06em 0.42em;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.92em;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+  transition:
+    transform 160ms ease,
+    background 160ms ease;
+}
+html[lang='ar'] .yt-about .about-chip {
+  font-family: 'Alexandria', system-ui, sans-serif;
+  font-size: 0.86em;
+}
+.yt-about a.about-chip:hover,
+.yt-about .about-chip--hover:hover {
+  transform: translateY(-1.5px) rotate(-1deg);
+  background: color-mix(in srgb, var(--chip) 52%, #ffffff);
+}
+.yt-about .about-chip--lichen {
+  --chip: var(--lichen);
+}
+.yt-about .about-chip--pony {
+  --chip: var(--pony);
+}
+.yt-about .about-chip--tang {
+  --chip: var(--tang);
+}
+.yt-about .about-chip--lapis {
+  --chip: var(--lapis);
+}
+.yt-about .about-chip--salmon {
+  --chip: var(--salmon);
+}
+.yt-about .about-chip--mustard {
+  --chip: var(--mustard);
+}
+.yt-about .about-chip--mint {
+  --chip: var(--mint);
+}
+
+/* ---------------------------------------------------------------- pills */
+.yt-about .about-pill {
+  --chip: var(--mustard);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--chip) 70%, var(--ink));
+  background: color-mix(in srgb, var(--chip) 62%, #ffffff);
+  color: color-mix(in srgb, var(--chip) 22%, var(--ink));
+  padding: 0.34rem 0.8rem;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  transition:
+    transform 170ms ease,
+    box-shadow 170ms ease,
+    background 170ms ease;
+}
+.yt-about .about-pill:hover {
+  transform: translateY(-2px) rotate(-0.6deg);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--chip) 45%, transparent);
+  background: color-mix(in srgb, var(--chip) 78%, #ffffff);
+}
+
+/* ----------------------------------------------------------- annotations */
+.yt-about .about-anno {
+  --chip: var(--lapis);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: color-mix(in srgb, var(--chip) 72%, var(--ink));
+  white-space: nowrap;
+}
+html[lang='ar'] .yt-about .about-anno {
+  font-family: 'Alexandria', system-ui, sans-serif;
+  font-size: 11.5px;
+}
+.yt-about .about-anno:hover {
+  color: color-mix(in srgb, var(--chip) 92%, var(--ink));
+}
+.yt-about .about-anno svg {
+  stroke: currentColor;
+}
+.yt-about .about-anno--wiggle {
+  transform-origin: 0% 50%;
+}
+.yt-about .about-anno:hover .about-anno--wiggle {
+  animation: about-anno-wiggle 800ms ease-in-out;
+}
+@keyframes about-anno-wiggle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(-6deg);
+  }
+  65% {
+    transform: rotate(5deg);
+  }
+}
+
+/* ------------------------------------------------------------- portrait */
+.yt-about .about-portrait {
+  background: #fffdf8;
+  border: 2px solid var(--ink);
+  border-radius: 22px;
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--lichen) 70%, var(--ink));
+}
+
+/* ------------------------------------------------------------- toolbar */
+.yt-about .about-toolbar {
+  background: #fffdf8;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 3px 4px 0 rgba(20, 17, 15, 0.16);
+}
+.yt-about .about-tool {
+  display: inline-flex;
+  height: 30px;
+  width: 30px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: var(--ink-soft);
+  transition:
+    background 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+.yt-about .about-tool:hover {
+  background: color-mix(in srgb, var(--pony) 18%, #ffffff);
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+.yt-about .about-tool[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.yt-about .about-swatch {
+  height: 20px;
+  width: 20px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(20, 17, 15, 0.4);
+  transition: transform 160ms ease;
+}
+.yt-about .about-swatch:hover {
+  transform: scale(1.14);
+}
+.yt-about .about-swatch[aria-pressed='true'] {
+  outline: 2.5px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------- canvas */
+.yt-about .about-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  height: 100%;
+  width: 100%;
+  pointer-events: none;
+  touch-action: none;
+}
+.yt-about .about-canvas--active {
+  pointer-events: auto;
+  cursor: crosshair;
+}
+
+/* ------------------------------------------------------------ decoration */
+.yt-about .about-decor {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.yt-about .about-decor__layer {
+  position: absolute;
+  inset: 0;
+}
+.yt-about .about-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(64px);
+  opacity: 0.34;
+}
+.yt-about .about-shape {
+  position: absolute;
+  opacity: 0.55;
+}
+@media (max-width: 767px) {
+  .yt-about .about-shape {
+    display: none;
+  }
+  .yt-about .about-blob {
+    filter: blur(56px);
+    opacity: 0.18;
+  }
+}
+
+/* underline that draws itself on hover */
+.yt-about .about-link {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-size: 0% 1.5px;
+  background-position: 0 100%;
+  transition: background-size 260ms ease;
+}
+.yt-about .about-link:hover,
+.yt-about .about-link:focus-visible {
+  background-size: 100% 1.5px;
+}
+html[dir='rtl'] .yt-about .about-link {
+  background-position: 100% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yt-about *,
+  .yt-about *::before,
+  .yt-about *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

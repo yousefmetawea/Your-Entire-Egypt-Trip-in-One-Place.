@@ -17,6 +17,7 @@ const MyTripPage = lazy(() => import('../pages/MyTripPage'));
 const LoginPage = lazy(() => import('../pages/LoginPage'));
 const RegisterPage = lazy(() => import('../pages/RegisterPage'));
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
+const AboutPage = lazy(() => import('../pages/AboutPage'));
 
 const routes: RouteObject[] = [
   {
@@ -104,6 +105,15 @@ const routes: RouteObject[] = [
             path: 'register',
             element: <RegisterPage />,
             handle: { title: 'Create an account' },
+          },
+          {
+            path: 'about',
+            element: <AboutPage />,
+            handle: {
+              title: 'About',
+              description:
+                'Who builds YourTrip, what he works on, and where to find him.',
+            },
           },
           {
             path: '*',
