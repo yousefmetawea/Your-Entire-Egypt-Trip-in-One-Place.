@@ -30,6 +30,24 @@ export interface BoardingPassProps {
   onGenerate: () => void;
 }
 
+/** Items that never start a line with a dangling separator. */
+function InlineList({ items, separator }: { items: string[]; separator: string }) {
+  return (
+    <>
+      {items.map((item, index) => (
+        <span key={`${item}-${index}`} className="inline-block whitespace-nowrap">
+          {item}
+          {index < items.length - 1 ? (
+            <span className="mx-1 opacity-45" aria-hidden="true">
+              {separator}
+            </span>
+          ) : null}
+        </span>
+      ))}
+    </>
+  );
+}
+
 function Row({
   label,
   children,
@@ -88,9 +106,11 @@ export function BoardingPass(props: BoardingPassProps) {
         : endDate
           ? t('planner.summary.dateUntil', { date: endDate })
           : notSet;
-  const routeNames = orderRoute(getRouteCities(values.interests))
-    .map((city) => t(`planner.stage.cities.${city.id}`))
-    .join(i18n.dir() === 'rtl' ? ' ← ' : ' → ');
+  const routeArrow = i18n.dir() === 'rtl' ? '←' : '→';
+  const routeNames = orderRoute(getRouteCities(values.interests)).map((city) =>
+    t(`planner.stage.cities.${city.id}`),
+  );
+  const interestNames = values.interests.map((interest) => t(getInterestLabelKey(interest)));
   const barSeed = JSON.stringify(values);
   const barList = useMemo(() => bars(barSeed), [barSeed]);
   const generateLabel = isSubmitting
@@ -152,11 +172,15 @@ export function BoardingPass(props: BoardingPassProps) {
             <Row label={t('planner.summary.transportLabel')}>
               {t(getTransportPreferenceLabelKey(values.transportType))}
             </Row>
-            <Row label={t('planner.stage.routeLabel')}>{routeNames}</Row>
+            <Row label={t('planner.stage.routeLabel')}>
+              <InlineList items={routeNames} separator={routeArrow} />
+            </Row>
             <Row label={t('planner.summary.interestsLabel')}>
-              {values.interests.length > 0
-                ? values.interests.map((i) => t(getInterestLabelKey(i))).join(' · ')
-                : notSet}
+              {interestNames.length > 0 ? (
+                <InlineList items={interestNames} separator="·" />
+              ) : (
+                notSet
+              )}
             </Row>
           </dl>
         </div>

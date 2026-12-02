@@ -2,14 +2,19 @@ import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 
+/**
+ * One real photo per step, as before (wipe between steps, slow drift, pointer parallax), now
+ * laid under ivory fades so it stays soft and the text stays readable. Motion stops for
+ * prefers-reduced-motion.
+ */
 /** One real photo per step. Files checked by eye; filenames in this repo are not reliable. */
 const STEP_PHOTOS: ReadonlyArray<{ src: string; position: string }> = [
   { src: '/images/places/pyramids-of-giza.jpg', position: '50% 60%' },
   { src: '/images/stay/hotels/nile-breeze.jpg', position: '50% 50%' },
   { src: '/images/places/luxor-temple.jpg', position: '50% 45%' },
-  { src: '/images/places/karnak-temple.jpg', position: '50% 38%' },
+  { src: '/images/places/nile-felucca-sailing.jpg', position: '50% 50%' },
   { src: '/images/stay/hotels/red-sea.jpg', position: '50% 55%' },
-  { src: '/images/hero/pyramids.jpg', position: '50% 55%' },
+  { src: '/images/hero/siwa.jpg', position: '50% 55%' },
 ];
 
 export function StageBackdrop({ stepIndex, direction }: { stepIndex: number; direction: 1 | -1 }) {
@@ -51,7 +56,7 @@ export function StageBackdrop({ stepIndex, direction }: { stepIndex: number; dir
 
   return (
     <div
-      className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[#101C15]"
+      className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[#eae9df]"
       aria-hidden="true"
     >
       <div
@@ -74,7 +79,7 @@ export function StageBackdrop({ stepIndex, direction }: { stepIndex: number; dir
               src={photo.src}
               alt=""
               data-alt={stepIndex % 2 === 1 ? '' : undefined}
-              className="stage-photo absolute inset-0 size-full object-cover"
+              className="stage-photo absolute inset-0 size-full object-cover opacity-100 saturate-[1.15] contrast-[1.08]"
               style={{ objectPosition: photo.position }}
               decoding="async"
             />
@@ -82,11 +87,12 @@ export function StageBackdrop({ stepIndex, direction }: { stepIndex: number; dir
         </AnimatePresence>
       </div>
 
-      <div className="absolute inset-0 bg-gradient-to-r from-[#101C15] via-[#101C15]/80 to-[#101C15]/30 rtl:bg-gradient-to-l" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_30%,rgba(31,107,63,0.28),transparent_60%)]" />
-      <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#101C15] to-transparent" />
-      <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#101C15]/80 to-transparent" />
-      <div className="stage-grain absolute inset-0" />
+      <div className="absolute inset-0 bg-[#101c15]/10 mix-blend-multiply" />
+      <div className="absolute inset-0 bg-[#eae9df]/50 lg:hidden" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#eae9df] via-[#eae9df]/80 via-[38%] to-transparent to-[72%] rtl:bg-gradient-to-l" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_88%_12%,rgba(182,206,103,0.22),transparent_55%)]" />
+      <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#eae9df]/85 to-transparent" />
+      <div className="stage-grid absolute inset-0 opacity-40" />
     </div>
   );
 }

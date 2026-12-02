@@ -12,14 +12,14 @@ export interface PlannerProgressProps {
   onStepSelect: (step: PlannerStep) => void;
 }
 
-/** Minimal progress: six thin lime segments. Labels show from sm and up. */
+/** Six hairline segments. Labels from sm and up; the number stays visible on small screens. */
 export function PlannerProgress({ currentStep, values, onStepSelect }: PlannerProgressProps) {
   const { t } = useTranslation();
   const currentIndex = PLANNER_STEPS.indexOf(currentStep);
 
   return (
     <nav aria-label={t('planner.progressLabel')}>
-      <ol className="grid grid-cols-6 gap-2 md:gap-3">
+      <ol className="grid grid-cols-6 gap-1.5 md:gap-2.5">
         {PLANNER_STEPS.map((step, index) => {
           const isCurrent = step === currentStep;
           const isComplete =
@@ -39,11 +39,14 @@ export function PlannerProgress({ currentStep, values, onStepSelect }: PlannerPr
                 aria-label={`${t(getPlannerStepShortLabelKey(step), {
                   number: String(index + 1).padStart(2, '0'),
                 })}: ${t(getPlannerStepLabelKey(step))} (${status})`}
-                className="group block w-full cursor-pointer text-start focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B6CE67]"
+                className="group block w-full cursor-pointer text-start focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2F5A3A]"
               >
-                <span className="relative block h-[2px] w-full overflow-hidden bg-white/15">
+                <span className="relative block h-[3px] w-full overflow-hidden rounded-full bg-[#9aa68b]">
                   <motion.span
-                    className="absolute inset-y-0 start-0 bg-[#B6CE67]"
+                    className={cn(
+                      'absolute inset-y-0 start-0 rounded-full',
+                      isCurrent ? 'bg-[#101C15]' : 'bg-[#2F5A3A]',
+                    )}
                     initial={false}
                     animate={{
                       width: isCurrent || isComplete || index < currentIndex ? '100%' : '0%',
@@ -53,11 +56,11 @@ export function PlannerProgress({ currentStep, values, onStepSelect }: PlannerPr
                 </span>
                 <span
                   className={cn(
-                    'mt-2 hidden truncate type-label-sm tracking-[0.12em] transition-colors sm:block',
-                    isCurrent ? 'text-[#B6CE67]' : 'text-[#9db0a2] group-hover:text-[#eef3e8]',
+                    'mt-2 hidden truncate type-label-sm text-[0.66rem] tracking-[0.14em] uppercase transition-colors sm:block',
+                    isCurrent ? 'text-[#101C15]' : 'text-[#34443a]/80 group-hover:text-[#101C15]',
                   )}
                 >
-                  <span className="me-2 tabular-nums opacity-60">
+                  <span className="me-1.5 tabular-nums opacity-80">
                     {String(index + 1).padStart(2, '0')}
                   </span>
                   {t(getPlannerStepLabelKey(step))}

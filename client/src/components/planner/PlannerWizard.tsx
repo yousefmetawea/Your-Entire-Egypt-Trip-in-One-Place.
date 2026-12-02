@@ -14,6 +14,9 @@ import { StageBackdrop } from './stage/StageBackdrop';
 import { RoutePanel } from './stage/RoutePanel';
 import './stage/stage.css';
 
+const FOCUS =
+  'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2F5A3A]';
+
 export function PlannerWizard() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -93,53 +96,51 @@ export function PlannerWizard() {
   return (
     <section
       aria-labelledby="planner-heading"
-      className="planner-stage relative -mt-24 min-h-[100svh] overflow-clip bg-[#101C15] text-[#eef3e8] md:-mt-28"
+      className="planner-stage relative -mt-24 min-h-[100svh] overflow-clip yt-ivory bg-[#eae9df] text-[#101C15] md:-mt-28"
     >
       <StageBackdrop stepIndex={stepIndex} direction={direction} />
 
-      <div className="relative z-10 mx-auto flex min-h-[100svh] w-full max-w-[1320px] flex-col px-5 pt-28 md:px-10 md:pt-32">
+      <div className="relative z-10 mx-auto flex min-h-[100svh] w-full max-w-[1280px] flex-col px-5 pt-24 md:px-10 md:pt-32">
         <h1 id="planner-heading" className="sr-only">
           {t('planner.title')}
         </h1>
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="type-label tracking-[0.22em] text-[#B6CE67]">
-            {t('planner.eyebrow')}
-            <span className="mx-3 text-white/30" aria-hidden="true">
-              /
-            </span>
-            <span className="text-[#9db0a2]">
+        <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-[#9aa68b] pb-5">
+          <p className="flex items-center gap-3 type-label tracking-[0.22em] text-[#2F5A3A]">
+            <span>{t('planner.eyebrow')}</span>
+            <span className="h-px w-7 bg-[#101C15]/20" aria-hidden="true" />
+            <span className="tracking-[0.18em] text-[#34443a]">
               {t('planner.stepLabel', { current: stepIndex + 1, total: PLANNER_STEPS.length })}
             </span>
           </p>
           <button
             type="button"
             onClick={() => setResetOpen(true)}
-            className="cursor-pointer type-label-sm tracking-[0.12em] text-[#9db0a2] underline-offset-4 transition-colors hover:text-[#B6CE67] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B6CE67]"
+            className={`cursor-pointer type-small text-[#34443a] underline-offset-4 transition-colors hover:text-[#2F5A3A] hover:underline ${FOCUS}`}
           >
             {t('planner.reset')}
           </button>
-        </div>
+        </header>
 
-        <div className="grid flex-1 grid-cols-1 items-center gap-8 py-6 lg:grid-cols-12 lg:gap-12">
+        <div className="grid flex-1 grid-cols-1 content-center items-start gap-9 py-8 md:py-11 lg:grid-cols-12 lg:gap-14">
           <div className="lg:col-span-7">
             {planner.generateError ? (
               <p
                 role="alert"
-                className="mb-space-md rounded-sm border border-[#f29b8b]/50 p-space-md type-small text-[#f29b8b]"
+                className="mb-8 rounded-[10px] border border-[#a33b2a]/35 bg-[#a33b2a]/[0.05] px-4 py-3 type-small text-[#8f3323]"
               >
                 {generateErrorText}
               </p>
             ) : null}
 
-            <div aria-busy={planner.isSubmitting} className="min-h-[18rem]">
+            <div aria-busy={planner.isSubmitting} className="min-h-[20rem]">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={planner.step}
-                  initial={reduce ? { opacity: 0 } : { opacity: 0, x: direction * 36 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={reduce ? { opacity: 0 } : { opacity: 0, x: direction * -36 }}
-                  transition={{ duration: reduce ? 0.15 : 0.5, ease: [0.16, 1, 0.3, 1] }}
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduce ? { opacity: 0 } : { opacity: 0, y: -10 }}
+                  transition={{ duration: reduce ? 0.15 : 0.45, ease: [0.16, 1, 0.3, 1] }}
                 >
                   <PlannerStepContent
                     step={planner.step}
@@ -154,17 +155,17 @@ export function PlannerWizard() {
             </div>
           </div>
 
-          <div className="lg:sticky lg:top-28 lg:col-span-5">
+          <div className="lg:col-span-5">
             <RoutePanel values={planner.values} stepIndex={stepIndex} />
           </div>
         </div>
 
         {isLastStep ? (
           <motion.div
-            initial={reduce ? false : { opacity: 0, y: 40 }}
+            initial={reduce ? false : { opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="pb-10"
+            transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+            className="pb-8"
           >
             <BoardingPass
               values={planner.values}
@@ -181,19 +182,19 @@ export function PlannerWizard() {
           </motion.div>
         ) : null}
 
-        <div className="sticky bottom-0 z-20 -mx-5 mt-auto bg-gradient-to-t from-[#101C15] via-[#101C15] via-70% to-[#101C15]/0 px-5 pb-5 pt-10 lg:via-[#101C15]/90 lg:via-100% lg:to-transparent lg:pt-8 md:-mx-10 md:px-10">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-4 lg:flex-nowrap lg:gap-x-8">
+        <div className="sticky bottom-0 z-20 -mx-5 mt-auto border-t border-[#9aa68b] bg-[#eae9df]/92 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 backdrop-blur-md md:-mx-10 md:px-10">
+          <div className="mx-auto flex w-full max-w-[1280px] flex-wrap items-center gap-x-4 gap-y-3 lg:flex-nowrap lg:gap-8">
             <button
               type="button"
               onClick={planner.goBack}
               disabled={stepIndex === 0}
-              className="group order-2 inline-flex min-h-12 cursor-pointer items-center justify-center gap-3 rounded-full border border-white/25 px-6 type-button text-[#eef3e8] transition-colors hover:border-[#B6CE67] hover:text-[#B6CE67] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B6CE67] disabled:pointer-events-none disabled:opacity-30 sm:px-7 lg:order-1"
+              className={`group order-1 inline-flex min-h-11 cursor-pointer items-center justify-center gap-2.5 rounded-full border border-[#7f8c70] px-5 type-button text-[0.9rem] text-[#101C15] transition-colors hover:border-[#2F5A3A] hover:text-[#2F5A3A] disabled:pointer-events-none disabled:opacity-25 ${FOCUS}`}
             >
-              <ArrowLeftIcon className="size-4 transition-transform group-hover:-translate-x-1 rtl:rotate-180 rtl:group-hover:translate-x-1" />
+              <ArrowLeftIcon className="size-4 transition-transform group-hover:-translate-x-0.5 rtl:rotate-180 rtl:group-hover:translate-x-0.5" />
               {t('planner.navigation.back')}
             </button>
 
-            <div className="order-1 w-full min-w-0 lg:order-2 lg:flex-1">
+            <div className="order-3 w-full min-w-0 lg:order-2 lg:flex-1">
               <PlannerProgress
                 currentStep={planner.step}
                 values={planner.values}
@@ -205,7 +206,7 @@ export function PlannerWizard() {
               type="button"
               onClick={handleNext}
               disabled={planner.isSubmitting}
-              className="group order-3 ms-auto inline-flex min-h-12 cursor-pointer items-center justify-center gap-3 rounded-full bg-[#B6CE67] px-8 type-button font-semibold text-[#101C15] transition-[background-color,box-shadow] hover:bg-[#c8dd7e] hover:shadow-[0_10px_34px_-10px_rgba(182,206,103,0.7)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B6CE67] disabled:cursor-progress disabled:opacity-60 sm:px-10 lg:ms-0"
+              className={`group order-2 ms-auto inline-flex min-h-11 cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#101C15] px-6 type-button text-[0.9rem] font-semibold text-[#F4F2E9] transition-[background-color,box-shadow] hover:bg-[#1b3325] hover:shadow-[0_14px_34px_-16px_rgba(16,28,21,0.65)] disabled:cursor-progress disabled:opacity-60 sm:px-8 lg:order-3 lg:ms-0 ${FOCUS}`}
             >
               {isLastStep
                 ? planner.isSubmitting
@@ -215,7 +216,7 @@ export function PlannerWizard() {
                     : t('planner.navigation.generate')
                 : t('planner.navigation.continue')}
               {isLastStep ? null : (
-                <ArrowRightIcon className="size-4 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
+                <ArrowRightIcon className="size-4 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
               )}
             </button>
           </div>

@@ -12,7 +12,7 @@ import type {
 } from '../../types';
 import { PLANNER_STEPS } from '../../types';
 import { cn } from '../../lib/cn';
-import { enumerateDates, isIsoDate } from '../../lib/date';
+import { enumerateDates, getTodayIsoDate, isIsoDate } from '../../lib/date';
 import { fmtDate, fmtWeekday } from '../../lib/mytrip/format';
 import {
   ACCOMMODATION_PREFERENCES,
@@ -29,7 +29,7 @@ import {
   SELECTABLE_INTERESTS,
   TRANSPORT_PREFERENCES,
 } from '../../lib/planner/options';
-import { CheckIcon } from '../ui/icons';
+import { CalendarIcon, CheckIcon } from '../ui/icons';
 
 export interface PlannerStepContentProps {
   step: PlannerStep;
@@ -41,7 +41,7 @@ export interface PlannerStepContentProps {
 }
 
 const FOCUS =
-  'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B6CE67]';
+  'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2F5A3A]';
 
 /** Card photos. File names in this repo are unreliable, these were checked by eye. */
 const INTEREST_IMAGES: Record<string, string> = {
@@ -85,23 +85,24 @@ function StepHeading({ step, titleKey, descriptionKey, headingRef }: StepHeading
 
   return (
     <div className="max-w-2xl">
-      <p className="flex items-center gap-4 type-label tracking-[0.2em] text-[#B6CE67]">
-        <span
-          className="font-display text-5xl leading-none tabular-nums text-transparent md:text-6xl"
-          style={{ WebkitTextStroke: '1px #B6CE67' }}
-          aria-hidden="true"
-        >
-          {String(index + 1).padStart(2, '0')}
+      <div className="flex items-center gap-3">
+        <span className="type-label text-[0.66rem] tracking-[0.22em] text-[#2F5A3A]">
+          {t(getPlannerStepLabelKey(step))}
         </span>
-        <span className="h-px w-10 bg-[#B6CE67]/50" aria-hidden="true" />
-        <span>{t(getPlannerStepLabelKey(step))}</span>
-      </p>
+        <span className="h-px flex-1 bg-[#9aa68b]" aria-hidden="true" />
+        <span
+          dir="ltr"
+          className="font-display text-[0.72rem] tabular-nums tracking-[0.12em] text-[#34443a]/70"
+        >
+          {String(index + 1).padStart(2, '0')} / {String(PLANNER_STEPS.length).padStart(2, '0')}
+        </span>
+      </div>
       <h2
         id={`planner-${step}-heading`}
         ref={headingRef}
         tabIndex={-1}
         aria-label={title}
-        className="mt-space-md font-display text-4xl leading-[1.12] text-[#eef3e8] outline-none focus:outline-none focus-visible:outline-none md:text-5xl"
+        className="mt-5 font-display text-[2rem] leading-[1.12] tracking-[-0.01em] text-[#101C15] outline-none focus:outline-none focus-visible:outline-none md:text-[2.55rem]"
       >
         {title.split(' ').map((word, i) => (
           <span key={`${word}-${i}`} className="inline-block overflow-hidden pb-[0.14em] align-top">
@@ -112,7 +113,9 @@ function StepHeading({ step, titleKey, descriptionKey, headingRef }: StepHeading
           </span>
         ))}
       </h2>
-      <p className="type-body-lg mt-space-md max-w-xl text-[#9db0a2]">{t(descriptionKey)}</p>
+      <p className="type-body-lg mt-4 max-w-[48ch] leading-relaxed text-[#34443a]">
+        {t(descriptionKey)}
+      </p>
     </div>
   );
 }
@@ -120,14 +123,14 @@ function StepHeading({ step, titleKey, descriptionKey, headingRef }: StepHeading
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
   return (
-    <p id={id} role="alert" className="mt-space-sm type-small text-[#f29b8b]">
+    <p id={id} role="alert" className="mt-space-sm type-small text-[#a33b2a]">
       {message}
     </p>
   );
 }
 
 function Note({ children }: { children: string }) {
-  return <p className="type-small mt-space-lg max-w-xl text-[#9db0a2]/80">{children}</p>;
+  return <p className="type-small mt-space-lg max-w-xl text-[#34443a]/85">{children}</p>;
 }
 
 interface Option {
@@ -146,7 +149,7 @@ interface ChoiceListProps {
   onChange: (value: string) => void;
 }
 
-/** Large, open rows instead of boxed form controls. A real radio group underneath. */
+/** Rows on a hairline list. The chosen row lifts into a cream card so the choice reads at a glance. */
 function ChoiceList({ name, labelledBy, describedBy, options, value, onChange }: ChoiceListProps) {
   return (
     <div
@@ -154,7 +157,7 @@ function ChoiceList({ name, labelledBy, describedBy, options, value, onChange }:
       aria-labelledby={labelledBy}
       aria-describedby={describedBy}
       aria-invalid={Boolean(describedBy) || undefined}
-      className="mt-space-lg max-w-2xl border-t border-white/10"
+      className="mt-8 max-w-2xl border-t border-[#9aa68b]"
     >
       {options.map((option, index) => {
         const selected = value === option.value;
@@ -162,8 +165,10 @@ function ChoiceList({ name, labelledBy, describedBy, options, value, onChange }:
           <label
             key={option.value}
             className={cn(
-              'group relative flex cursor-pointer items-center gap-5 border-b border-white/10 py-3.5 ps-1 pe-2 transition-[padding,background-color] duration-500 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#B6CE67] md:py-4',
-              selected ? 'bg-[#1b402f]/70 ps-5' : 'hover:bg-[#1b402f]/40 hover:ps-4',
+              'group relative flex cursor-pointer items-center gap-4 border-b border-[#9aa68b] px-3 py-4 transition-[background-color,color,box-shadow] duration-300 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#2F5A3A] md:gap-5 md:px-5 md:py-[1.15rem]',
+              selected
+                ? 'rounded-[14px] border-transparent bg-[#101C15] shadow-[0_22px_44px_-28px_rgba(16,28,21,0.55)]'
+                : 'hover:bg-[#101C15]/[0.04]',
             )}
           >
             <input
@@ -177,15 +182,8 @@ function ChoiceList({ name, labelledBy, describedBy, options, value, onChange }:
             <span
               aria-hidden="true"
               className={cn(
-                'absolute inset-y-0 start-0 w-[3px] origin-top bg-[#B6CE67] transition-transform duration-500',
-                selected ? 'scale-y-100' : 'scale-y-0',
-              )}
-            />
-            <span
-              aria-hidden="true"
-              className={cn(
-                'w-8 shrink-0 font-display text-lg tabular-nums transition-colors',
-                selected ? 'text-[#B6CE67]' : 'text-[#9db0a2]/60',
+                'w-6 shrink-0 font-display text-[0.75rem] tabular-nums tracking-[0.08em] transition-colors',
+                selected ? 'text-[#F4F2E9]/45' : 'text-[#34443a]/50',
               )}
             >
               {String(index + 1).padStart(2, '0')}
@@ -193,39 +191,43 @@ function ChoiceList({ name, labelledBy, describedBy, options, value, onChange }:
             <span className="min-w-0 flex-1">
               <span
                 className={cn(
-                  'block font-display text-2xl transition-colors md:text-3xl',
-                  selected ? 'text-[#eef3e8]' : 'text-[#eef3e8]/80 group-hover:text-[#eef3e8]',
+                  'block font-display text-[1.3rem] leading-tight transition-colors md:text-[1.55rem]',
+                  selected ? 'text-[#F4F2E9]' : 'text-[#101C15]',
                 )}
               >
                 {option.label}
               </span>
               {option.description ? (
-                <span className="mt-1 block type-small text-[#9db0a2]">{option.description}</span>
+                <span
+                  className={cn(
+                    'mt-1 block type-small leading-relaxed',
+                    selected ? 'text-[#F4F2E9]/65' : 'text-[#34443a]',
+                  )}
+                >
+                  {option.description}
+                </span>
               ) : null}
             </span>
             {option.image ? (
-              <span className="relative hidden size-11 shrink-0 overflow-hidden rounded-full border border-white/15 sm:block">
-                <img
-                  src={option.image}
-                  alt=""
-                  loading="lazy"
-                  className={cn(
-                    'size-full object-cover transition-[opacity,transform] duration-500',
-                    selected ? 'scale-110 opacity-100' : 'opacity-50 group-hover:opacity-80',
-                  )}
-                />
+              <span
+                className={cn(
+                  'relative hidden size-12 shrink-0 overflow-hidden rounded-[10px] sm:block',
+                  selected ? 'ring-1 ring-white/15' : 'opacity-65 group-hover:opacity-90',
+                )}
+              >
+                <img src={option.image} alt="" loading="lazy" className="size-full object-cover" />
               </span>
             ) : null}
             <span
               aria-hidden="true"
               className={cn(
-                'flex size-7 shrink-0 items-center justify-center rounded-full border transition-all duration-300',
+                'flex size-6 shrink-0 items-center justify-center rounded-full border transition-colors duration-300',
                 selected
-                  ? 'scale-100 border-[#B6CE67] bg-[#B6CE67] text-[#101C15]'
-                  : 'scale-90 border-white/25 text-transparent',
+                  ? 'border-[#B6CE67] bg-[#B6CE67] text-[#101C15]'
+                  : 'border-[#7f8c70] text-transparent',
               )}
             >
-              <CheckIcon className="size-4" />
+              <CheckIcon className="size-3.5" />
             </span>
           </label>
         );
@@ -261,19 +263,19 @@ function DarkField({ id, label, hint, error, preview, children }: DarkFieldProps
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
   return (
     <div>
-      <label htmlFor={id} className="block type-label tracking-[0.18em] text-[#B6CE67]">
+      <label htmlFor={id} className="block type-label tracking-[0.18em] text-[#2F5A3A]">
         {label}
       </label>
       {children({ id, describedBy })}
       {preview ? (
-        <p className="mt-space-xs type-small font-semibold text-[#eef3e8]" aria-live="polite">
+        <p className="mt-space-xs type-small font-semibold text-[#101C15]" aria-live="polite">
           {preview}
         </p>
       ) : null}
       {error ? (
         <FieldError id={`${id}-error`} message={error} />
       ) : hint ? (
-        <p id={`${id}-hint`} className="mt-space-xs type-small text-[#9db0a2]">
+        <p id={`${id}-hint`} className="mt-space-xs type-small text-[#34443a]">
           {hint}
         </p>
       ) : null}
@@ -281,10 +283,80 @@ function DarkField({ id, label, hint, error, preview, children }: DarkFieldProps
   );
 }
 
-const INPUT_CLASS = cn(
-  'mt-2 block w-full border-0 border-b border-white/25 bg-transparent px-0 py-3 font-display text-3xl text-[#eef3e8] [color-scheme:dark] transition-colors hover:border-[#B6CE67]/60 focus:border-[#B6CE67]',
-  FOCUS,
-);
+const PRESET_DAYS = [3, 5, 7, 10] as const;
+
+function shiftIsoDate(iso: string, days: number): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+interface DateBoxProps {
+  id: string;
+  value: string;
+  min?: string;
+  lang: string;
+  placeholder: string;
+  describedBy?: string;
+  invalid: boolean;
+  onChange: (value: string) => void;
+}
+
+/** A styled date box. The native input sits invisibly on top, so the picker, keyboard and screen readers keep working while the text follows the page language instead of mm/dd/yyyy. */
+function DateBox({
+  id,
+  value,
+  min,
+  lang,
+  placeholder,
+  describedBy,
+  invalid,
+  onChange,
+}: DateBoxProps) {
+  const date = fmtDate(value, lang);
+  const weekday = fmtWeekday(value, lang);
+  return (
+    <div
+      className={cn(
+        'relative mt-2 flex min-h-[4.25rem] items-center justify-between gap-3 rounded-[12px] border bg-[#f4f2e9] px-4 py-3 transition-colors focus-within:border-[#2F5A3A] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#2F5A3A] hover:border-[#2F5A3A]/60',
+        invalid ? 'border-[#a33b2a]/60' : 'border-[#7f8c70]',
+      )}
+    >
+      <span className="min-w-0">
+        {date ? (
+          <>
+            <span className="block font-display text-[1.35rem] leading-tight text-[#101C15]">
+              {date}
+            </span>
+            {weekday ? (
+              <span className="mt-0.5 block type-small text-[#34443a]">{weekday}</span>
+            ) : null}
+          </>
+        ) : (
+          <span className="block font-display text-[1.15rem] text-[#34443a]/70">{placeholder}</span>
+        )}
+      </span>
+      <CalendarIcon className="size-5 shrink-0 text-[#2F5A3A]" aria-hidden="true" />
+      <input
+        id={id}
+        type="date"
+        value={value}
+        min={min}
+        onChange={(event) => onChange(event.target.value)}
+        onClick={(event) => {
+          try {
+            event.currentTarget.showPicker?.();
+          } catch {
+            /* the picker needs a user gesture; typing still works */
+          }
+        }}
+        aria-invalid={invalid || undefined}
+        aria-describedby={describedBy}
+        className="absolute inset-0 size-full cursor-pointer opacity-0 [color-scheme:light]"
+      />
+    </div>
+  );
+}
 
 function DatesStep({
   values,
@@ -294,15 +366,17 @@ function DatesStep({
 }: Omit<PlannerStepContentProps, 'step' | 'onToggleInterest'>) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language?.startsWith('ar') ? 'ar' : 'en';
-  const echo = (v: string) => {
-    const d = fmtDate(v, lang);
-    const w = fmtWeekday(v, lang);
-    return d && w ? `${w}, ${d}` : null;
-  };
   const reduce = useReducedMotion();
   const length = getTripLength(values.startDate, values.endDate);
   const startError = errors.startDate ? t(getPlannerErrorKey(errors.startDate)) : undefined;
   const endError = errors.endDate ? t(getPlannerErrorKey(errors.endDate)) : undefined;
+
+  function applyPreset(days: number): void {
+    const start = isIsoDate(values.startDate)
+      ? values.startDate
+      : shiftIsoDate(getTodayIsoDate(), 14);
+    onChange({ startDate: start, endDate: shiftIsoDate(start, days - 1) });
+  }
 
   return (
     <>
@@ -313,23 +387,22 @@ function DatesStep({
         headingRef={headingRef}
       />
 
-      <div className="mt-space-lg grid max-w-2xl grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-10">
+      <div className="mt-8 grid max-w-2xl grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-8">
         <DarkField
           id="planner-start"
           label={t('planner.dates.startLabel')}
           hint={t('planner.dates.startHint')}
           error={startError}
-          preview={echo(values.startDate)}
         >
           {({ id, describedBy }) => (
-            <input
+            <DateBox
               id={id}
-              type="date"
               value={values.startDate}
-              onChange={(event) => onChange({ startDate: event.target.value })}
-              aria-invalid={Boolean(startError) || undefined}
-              aria-describedby={describedBy}
-              className={INPUT_CLASS}
+              lang={lang}
+              placeholder={t('planner.dates.pick')}
+              describedBy={describedBy}
+              invalid={Boolean(startError)}
+              onChange={(value) => onChange({ startDate: value })}
             />
           )}
         </DarkField>
@@ -338,27 +411,54 @@ function DatesStep({
           label={t('planner.dates.endLabel')}
           hint={t('planner.dates.endHint')}
           error={endError}
-          preview={echo(values.endDate)}
         >
           {({ id, describedBy }) => (
-            <input
+            <DateBox
               id={id}
-              type="date"
               value={values.endDate}
               min={values.startDate || undefined}
-              onChange={(event) => onChange({ endDate: event.target.value })}
-              aria-invalid={Boolean(endError) || undefined}
-              aria-describedby={describedBy}
-              className={INPUT_CLASS}
+              lang={lang}
+              placeholder={t('planner.dates.pick')}
+              describedBy={describedBy}
+              invalid={Boolean(endError)}
+              onChange={(value) => onChange({ endDate: value })}
             />
           )}
         </DarkField>
       </div>
 
-      <div className="mt-space-lg max-w-2xl" aria-live="polite">
-        <div className="relative h-px w-full bg-white/10">
+      <div className="mt-6 max-w-2xl">
+        <p className="type-label text-[0.62rem] tracking-[0.2em] text-[#34443a]">
+          {t('planner.dates.presetsLabel')}
+        </p>
+        <div className="mt-2.5 flex flex-wrap gap-2">
+          {PRESET_DAYS.map((days) => {
+            const active = length?.days === days;
+            return (
+              <button
+                key={days}
+                type="button"
+                aria-pressed={active}
+                onClick={() => applyPreset(days)}
+                className={cn(
+                  'min-h-10 cursor-pointer rounded-full border px-4 type-label-sm transition-colors',
+                  FOCUS,
+                  active
+                    ? 'border-[#101C15] bg-[#101C15] text-[#F4F2E9] shadow-[inset_0_0_0_2px_#b6ce67]'
+                    : 'border-[#7f8c70] bg-[#f4f2e9]/80 text-[#101C15] hover:border-[#2F5A3A] hover:text-[#2F5A3A]',
+                )}
+              >
+                {t('planner.dates.days', { count: days })}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="mt-8 max-w-2xl" aria-live="polite">
+        <div className="relative h-px w-full bg-[#9aa68b]">
           <motion.span
-            className="absolute inset-y-0 start-0 w-full origin-left bg-[#B6CE67] rtl:origin-right"
+            className="absolute inset-y-0 start-0 w-full origin-left bg-[#2F5A3A] rtl:origin-right"
             initial={false}
             animate={{ scaleX: length ? 1 : 0 }}
             transition={{ duration: reduce ? 0 : 1, ease: [0.16, 1, 0.3, 1] }}
@@ -366,22 +466,24 @@ function DatesStep({
         </div>
         {length ? (
           <div className="mt-space-md flex flex-wrap items-baseline gap-x-4 gap-y-1">
-            <span className="type-label tracking-[0.18em] text-[#B6CE67]">
+            <span className="type-label tracking-[0.18em] text-[#2F5A3A]">
               {t('planner.dates.durationLabel')}
             </span>
-            <span className="font-display text-3xl text-[#eef3e8]">
+            <span className="font-display text-3xl text-[#101C15]">
               {t('planner.dates.duration', {
                 days: t('planner.dates.days', { count: length.days }),
                 nights: t('planner.dates.nights', { count: length.nights }),
               })}
             </span>
             {length.days > MAX_TRIP_DAYS ? (
-              <span className="type-small text-[#f29b8b]">
+              <span className="type-small text-[#a33b2a]">
                 {t('planner.dates.limit', { count: MAX_TRIP_DAYS })}
               </span>
             ) : null}
           </div>
-        ) : null}
+        ) : (
+          <p className="mt-space-md type-small text-[#34443a]">{t('planner.dates.emptyLength')}</p>
+        )}
       </div>
     </>
   );
@@ -402,7 +504,7 @@ function TravelersStep({
     onChange({ travelers: String(Math.min(MAX_TRAVELERS, Math.max(1, base + delta))) });
   };
   const roundBtn = cn(
-    'flex size-14 items-center justify-center rounded-full border border-white/25 font-display text-3xl text-[#eef3e8] transition-colors hover:border-[#B6CE67] hover:text-[#B6CE67] disabled:opacity-30',
+    'flex size-14 items-center justify-center rounded-full border border-[#7f8c70] font-display text-3xl text-[#101C15] transition-colors hover:border-[#2F5A3A] hover:text-[#2F5A3A] disabled:opacity-30',
     FOCUS,
   );
 
@@ -438,7 +540,7 @@ function TravelersStep({
           aria-invalid={Boolean(error) || undefined}
           aria-describedby={error ? 'planner-travelers-error' : 'planner-travelers-hint'}
           className={cn(
-            'w-32 border-0 border-b border-white/25 bg-transparent text-center font-display text-8xl text-[#B6CE67] [appearance:textfield] focus:border-[#B6CE67] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
+            'w-32 border-0 border-b border-[#7f8c70] bg-transparent text-center font-display text-8xl text-[#101C15] [appearance:textfield] focus:border-[#2F5A3A] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
             FOCUS,
           )}
         />
@@ -460,8 +562,8 @@ function TravelersStep({
             className={cn(
               'size-3 rounded-full border transition-all duration-500',
               valid && i < current
-                ? 'scale-100 border-[#B6CE67] bg-[#B6CE67]'
-                : 'scale-75 border-white/25',
+                ? 'scale-100 border-[#2F5A3A] bg-[#2F5A3A]'
+                : 'scale-75 border-[#7f8c70]',
             )}
           />
         ))}
@@ -470,7 +572,7 @@ function TravelersStep({
       {error ? (
         <FieldError id="planner-travelers-error" message={error} />
       ) : (
-        <p id="planner-travelers-hint" className="mt-space-md type-small text-[#9db0a2]">
+        <p id="planner-travelers-hint" className="mt-space-md type-small text-[#34443a]">
           {t('planner.travelers.hint', { count: MAX_TRAVELERS })}
         </p>
       )}
@@ -552,7 +654,7 @@ function InterestsStep({
                 FOCUS,
                 selected
                   ? 'border-[#B6CE67] shadow-[0_0_46px_-14px_rgba(182,206,103,0.7)]'
-                  : 'border-white/10 hover:border-[#B6CE67]/50',
+                  : 'border-[#9aa68b] hover:border-[#B6CE67]/50',
               )}
             >
               <img
@@ -564,19 +666,19 @@ function InterestsStep({
                   selected ? 'scale-105 opacity-100' : 'opacity-55 saturate-50',
                 )}
               />
-              <span className="absolute inset-0 bg-gradient-to-t from-[#101C15] via-[#101C15]/40 to-transparent" />
+              <span className="absolute inset-0 bg-gradient-to-t from-[#0B1510] via-[#0B1510]/40 to-transparent" />
               <span
                 className={cn(
                   'absolute end-2 top-2 flex size-6 items-center justify-center rounded-full border transition-all duration-300 sm:end-4 sm:top-4 sm:size-7',
                   selected
-                    ? 'scale-100 border-[#B6CE67] bg-[#B6CE67] text-[#101C15]'
+                    ? 'scale-100 border-[#B6CE67] bg-[#B6CE67] text-[#0B1510]'
                     : 'scale-90 border-white/40 text-transparent',
                 )}
                 aria-hidden="true"
               >
                 <CheckIcon className="size-4" />
               </span>
-              <span className="relative font-display text-base text-[#eef3e8] min-[420px]:text-xl sm:text-3xl">
+              <span className="relative font-display text-base text-[#EDEEE4] min-[420px]:text-xl sm:text-3xl">
                 {t(getInterestLabelKey(interest))}
               </span>
             </button>
@@ -585,11 +687,11 @@ function InterestsStep({
       </div>
 
       <div className="mt-space-lg flex flex-wrap items-center gap-x-6 gap-y-2">
-        <p className="type-label tracking-[0.15em] text-[#B6CE67]">
+        <p className="type-label tracking-[0.15em] text-[#2F5A3A]">
           {t('planner.interests.selectedCount', { count: values.interests.length })}
         </p>
-        <p className="type-small text-[#9db0a2]">
-          <span className="me-2 inline-block rounded-full border border-white/15 px-3 py-1 text-[#9db0a2]/70">
+        <p className="type-small text-[#34443a]">
+          <span className="me-2 inline-block rounded-full border border-[#9aa68b] px-3 py-1 text-[#34443a]/80">
             {t('catalog.categories.food')}
           </span>
           {t('planner.interests.foodUnavailable')}

@@ -77,10 +77,10 @@ export function EgyptRouteMap({ interests, cityIds, className }: EgyptRouteMapPr
             key={index}
             cx={dot.x}
             cy={dot.y}
-            r={dot.glow > 0 ? 2.2 + dot.glow * 1.2 : 2}
+            r={dot.glow > 0 ? 2.1 + dot.glow * 0.7 : 2}
             className="route-dot"
             data-lit={dot.glow > 0 ? '' : undefined}
-            style={{ opacity: dot.glow > 0 ? 0.35 + dot.glow * 0.65 : 0.3 }}
+            style={{ opacity: dot.glow > 0 ? 0.3 + dot.glow * 0.45 : 0.42 }}
           />
         ))}
       </g>
@@ -129,12 +129,12 @@ export function EgyptRouteMap({ interests, cityIds, className }: EgyptRouteMapPr
               />
             ) : null}
             <circle r={on ? 6 : 3.5} className={on ? 'route-node route-node-on' : 'route-node'} />
-            {on ? (
+            {on || lit.length <= 1 ? (
               <text
                 x={city.label.dx}
                 y={city.label.dy}
                 textAnchor={city.label.anchor}
-                className="route-label"
+                className={on ? 'route-label' : 'route-label route-label-dim'}
               >
                 {t(`planner.stage.cities.${city.id}`)}
               </text>

@@ -1,56 +1,83 @@
-/* Planner stage: palette is the dark green version of the navbar identity. */
+/* Planner stage on the site's ivory surface: ink text, forest accents, lime only as a mark. */
 .planner-stage {
-  --stage-bg: #101c15;
-  --stage-card: #183a2a;
-  --stage-deep: #1b402f;
-  --stage-green: #1f6b3f;
+  --stage-bg: #eae9df;
+  --stage-card: #f4f2e9;
+  --stage-deep: #e4e4d6;
+  --stage-green: #2f5a3a;
   --stage-lime: #b6ce67;
-  --stage-text: #eef3e8;
-  --stage-muted: #9db0a2;
-  --stage-sand: #d9c48a;
+  --stage-text: #101c15;
+  --stage-muted: #34443a;
+  --stage-sand: #b4bca6;
+}
+
+.stage-grid {
+  background-image:
+    linear-gradient(to right, rgba(16, 28, 21, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 28, 21, 0.055) 1px, transparent 1px);
+  background-size: 84px 84px;
+  background-position: center top;
+  mask-image: radial-gradient(120% 95% at 50% 0%, #000 30%, transparent 78%);
+  -webkit-mask-image: radial-gradient(120% 95% at 50% 0%, #000 30%, transparent 78%);
+}
+.stage-glow {
+  background: radial-gradient(circle, rgba(182, 206, 103, 0.22), transparent 60%);
 }
 
 .route-dot {
-  fill: #9db0a2;
+  fill: #a9b19c;
   transition:
     opacity 0.9s ease,
     fill 0.9s ease;
 }
 .route-dot[data-lit] {
-  fill: #b6ce67;
+  fill: #2f5a3a;
 }
 .route-nile {
-  stroke: rgba(157, 176, 162, 0.38);
+  stroke: rgba(47, 90, 58, 0.3);
 }
 .route-lines {
-  filter: drop-shadow(0 0 5px rgba(182, 206, 103, 0.55));
+  filter: drop-shadow(0 0 4px rgba(47, 90, 58, 0.25));
 }
 .route-line {
-  stroke: #b6ce67;
+  stroke: #2f5a3a;
 }
 .route-node {
-  fill: #101c15;
-  stroke: rgba(157, 176, 162, 0.7);
+  fill: #f4f2e9;
+  stroke: rgba(180, 188, 166, 1);
   stroke-width: 1.5;
 }
 .route-node-on {
-  fill: #b6ce67;
-  stroke: #101c15;
+  fill: #101c15;
+  stroke: #f4f2e9;
   stroke-width: 2.5;
 }
 .route-ping {
   fill: none;
-  stroke: #b6ce67;
+  stroke: #2f5a3a;
   stroke-width: 1.5;
 }
 .route-label {
-  fill: #eef3e8;
-  font-size: 22px;
+  fill: #101c15;
+  font-size: 19px;
   font-weight: 600;
+  letter-spacing: 0.01em;
   paint-order: stroke;
-  stroke: #101c15;
-  stroke-width: 5px;
+  stroke: #e4e4d6;
+  stroke-width: 6px;
   stroke-linejoin: round;
+}
+
+.stage-grain {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+}
+
+.route-label-dim {
+  fill: #34443a;
+  font-size: 16px;
+  font-weight: 500;
+  stroke: #e4e4d6;
 }
 
 @keyframes stage-ken-burns {
@@ -81,10 +108,4 @@
     animation: none;
     transform: scale(1.04);
   }
-}
-
-.stage-grain {
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
-  opacity: 0.05;
-  mix-blend-mode: overlay;
 }

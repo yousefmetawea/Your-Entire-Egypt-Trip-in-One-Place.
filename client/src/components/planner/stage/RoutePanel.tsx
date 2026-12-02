@@ -7,7 +7,7 @@ import { getRouteCities, orderRoute } from '../../../lib/planner/routeMap';
 import { EgyptRouteMap } from './EgyptRouteMap';
 import { ObeliskPanel } from './ObeliskPanel';
 
-/** Map + obelisk + the answers so far. The route grows as interests are chosen. */
+/** Map + the answers so far. The route grows as interests are chosen. */
 export function RoutePanel({
   values,
   stepIndex,
@@ -18,7 +18,7 @@ export function RoutePanel({
   const { t, i18n } = useTranslation();
   const reduce = useReducedMotion();
   const route = orderRoute(getRouteCities(values.interests));
-  const arrow = i18n.dir() === 'rtl' ? ' ← ' : ' → ';
+  const arrow = i18n.dir() === 'rtl' ? '←' : '→';
 
   const start = formatIsoDate(values.startDate);
   const end = formatIsoDate(values.endDate);
@@ -32,34 +32,51 @@ export function RoutePanel({
 
   return (
     <motion.div
-      initial={reduce ? false : { opacity: 0, y: 28 }}
+      initial={reduce ? false : { opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 1, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-      className="relative overflow-hidden rounded-[4px] border border-[#B6CE67]/15 bg-[#183a2a]/60 p-4 shadow-[0_40px_80px_-40px_rgba(0,0,0,0.9)] backdrop-blur-md sm:p-5"
+      transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+      className="relative overflow-hidden rounded-[18px] border border-[#9aa68b] bg-[#f4f2e9] p-4 shadow-[0_24px_48px_-40px_rgba(16,28,21,0.55)] sm:p-5"
     >
-      <p className="type-label-sm tracking-[0.2em] text-[#B6CE67]">{t('planner.stage.title')}</p>
+      <p className="type-label tracking-[0.2em] text-[#2F5A3A]">{t('planner.stage.title')}</p>
 
-      <div className="relative mt-3">
-        <EgyptRouteMap interests={values.interests} className="block w-full" />
+      <div className="relative mt-3 overflow-hidden rounded-[12px] border border-[#b9c2a8] bg-[#e4e4d6]">
         <ObeliskPanel
           stepIndex={stepIndex}
-          className="pointer-events-none absolute bottom-[1%] left-[1%] h-[40%] w-[19%]"
+          className="pointer-events-none absolute bottom-[2%] left-[2%] z-0 h-[44%] w-[19%] opacity-20"
+        />
+        <EgyptRouteMap
+          interests={values.interests}
+          className="relative z-10 mx-auto block h-auto max-h-[290px] w-full lg:max-h-[300px]"
         />
       </div>
 
-      <div className="mt-4 border-t border-white/10 pt-4">
-        <p className="font-display text-lg leading-snug text-[#eef3e8]">
-          {route.map((city) => t(`planner.stage.cities.${city.id}`)).join(arrow)}
+      <div className="mt-4">
+        <p className="type-label text-[0.62rem] tracking-[0.18em] text-[#34443a]">
+          {t('planner.stage.routeLabel')}
         </p>
-        <p className="mt-1 type-small text-[#9db0a2]">
+        <ul className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+          {route.map((city, index) => (
+            <li key={city.id} className="flex items-center gap-2">
+              <span className="font-display text-[0.95rem] leading-snug text-[#101C15]">
+                {t(`planner.stage.cities.${city.id}`)}
+              </span>
+              {index < route.length - 1 ? (
+                <span aria-hidden="true" className="text-[0.85rem] text-[#2F5A3A]/60">
+                  {arrow}
+                </span>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 max-w-[42ch] type-small leading-relaxed text-[#34443a]/90">
           {values.interests.length === 0 ? t('planner.stage.hintEmpty') : t('planner.stage.hint')}
         </p>
         {chips.length > 0 ? (
-          <ul className="mt-3 flex flex-wrap gap-2">
+          <ul className="mt-3 flex flex-wrap gap-1.5">
             {chips.map((chip) => (
               <li
                 key={chip}
-                className="rounded-full border border-white/15 px-3 py-1 type-label-sm tracking-[0.06em] text-[#eef3e8]/90"
+                className="rounded-full border border-[#9aa68b] bg-[#eae9df] px-2.5 py-1 type-label-sm text-[0.68rem] tracking-[0.04em] text-[#3b4a3f]"
                 dir="auto"
               >
                 {chip}
