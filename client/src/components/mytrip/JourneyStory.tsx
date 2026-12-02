@@ -193,21 +193,6 @@ export function JourneyStory({ trip, tripPhaseInfo, placesById, stats, budget }:
             placesById={placesById}
           />
         ) : null}
-
-        <div className="mt-20 rounded-[2rem] border border-dashed border-white/25 p-8 sm:p-12">
-          <h3 className="font-display text-2xl font-medium">{t('myTrip.story.memoriesTitle')}</h3>
-          <p className="mt-3 max-w-2xl leading-relaxed text-(--yt-on-dark-2)">
-            {t('myTrip.story.memoriesBody')}
-          </p>
-          {trip.status !== 'cancelled' ? (
-            <Link
-              to={`/trip/${trip.id}`}
-              className="mt-6 inline-flex h-12 items-center rounded-full bg-(--yt-lime) px-7 text-sm font-semibold text-(--yt-green) transition-transform hover:-translate-y-0.5"
-            >
-              {t('myTrip.story.addNotes')}
-            </Link>
-          ) : null}
-        </div>
       </div>
     </section>
   );

@@ -5,6 +5,7 @@ import {
   calculateBudgetAnalytics,
   type BudgetAnalyticsResult,
 } from '../lib/dashboard/budgetAnalytics';
+import { getDraftPlaceIds } from '../lib/planner/draft';
 import { calculateTripPhase, type TripPhaseInfo } from '../lib/dashboard/tripPhase';
 
 export const STORE_UPDATED_EVENT = 'discover-cairo:store-updated';
@@ -154,10 +155,15 @@ export function useMyTripDashboard() {
 
   // Saved places for this trip
   const savedPlaces = useMemo(() => {
-    if (!activeTrip || !activeTrip.savedPlaceIds || activeTrip.savedPlaceIds.length === 0) {
+    if (!activeTrip) {
       return [];
     }
-    const idSet = new Set(activeTrip.savedPlaceIds);
+    // Places added with "Add to trip" live in the itinerary, not in savedPlaceIds,
+    // so read both (same rule the planner uses).
+    const idSet = new Set(getDraftPlaceIds(activeTrip));
+    if (idSet.size === 0) {
+      return [];
+    }
     return places.filter((p) => idSet.has(p.id));
   }, [activeTrip, places]);
 
@@ -213,9 +219,22 @@ export function useMyTripDashboard() {
       setActionLoading(true);
       try {
         const nextSaved = activeTrip.savedPlaceIds.filter((id) => id !== placeId);
-        const updated = await services.trips.update(activeTrip.id, {
+        let updated = await services.trips.update(activeTrip.id, {
           savedPlaceIds: nextSaved,
         });
+        const inItinerary = updated.days.some((day) =>
+          day.activities.some((a) => a.source.type === 'place' && a.source.placeId === placeId),
+        );
+        if (inItinerary) {
+          updated = await services.trips.saveItinerary(updated.id, {
+            days: updated.days.map((day) => ({
+              ...day,
+              activities: day.activities.filter(
+                (a) => !(a.source.type === 'place' && a.source.placeId === placeId),
+              ),
+            })),
+          });
+        }
         setTrips((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
         notifyStoreUpdated();
       } catch (err: unknown) {
