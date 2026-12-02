@@ -17,6 +17,7 @@ const AdminBookingsPage = lazy(() => import('../pages/AdminBookingsPage'));
 const MyTripPage = lazy(() => import('../pages/MyTripPage'));
 const LoginPage = lazy(() => import('../pages/LoginPage'));
 const RegisterPage = lazy(() => import('../pages/RegisterPage'));
+const TeamPage = lazy(() => import('../pages/TeamPage'));
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
 
 const routes: RouteObject[] = [
@@ -114,6 +115,15 @@ const routes: RouteObject[] = [
             path: 'register',
             element: <RegisterPage />,
             handle: { title: 'Create an account' },
+          },
+          {
+            path: 'team',
+            element: <TeamPage />,
+            handle: {
+              title: 'Our team',
+              description:
+                'Meet the five people behind YourTrip and the journey of building a better way to discover Egypt.',
+            },
           },
           {
             path: '*',

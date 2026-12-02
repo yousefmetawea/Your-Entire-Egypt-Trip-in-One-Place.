@@ -57,6 +57,11 @@ export function SiteLayout() {
       href: '/my-trip',
       active: isActive(pathname, '/my-trip'),
     },
+    {
+      label: t('nav.team'),
+      href: '/team',
+      active: isActive(pathname, '/team'),
+    },
   ];
 
   const footerColumns = [

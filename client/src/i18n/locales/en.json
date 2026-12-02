@@ -10,7 +10,8 @@
     "closeMenu": "Close navigation menu",
     "signIn": "Sign in",
     "signOut": "Sign out",
-    "aiPlanner": "AI Planner"
+    "aiPlanner": "AI Planner",
+    "team": "Team"
   },
   "home": {
     "hero": {
@@ -1313,5 +1314,55 @@
       "rateLimited": "You reached the AI limit for now. Try again in a few minutes.",
       "tooShort": "Write a short question first."
     }
+  },
+  "team": {
+    "eyebrow": "The team",
+    "heroTitle": "The people behind YourTrip.",
+    "heroText": "Five people, one shared vision, building a new way to discover Egypt.",
+    "metaMembers": "Team Members",
+    "showTitle": "The minds behind the journey.",
+    "showText": "Five people. One shared vision. Building a better way to discover Egypt.",
+    "listLabel": "Team members",
+    "panelLabel": "Member profile",
+    "memberOf": "{{index}} / {{total}}",
+    "roleLabel": "Role",
+    "skillsLabel": "Skills",
+    "photoAlt": "Portrait of {{name}}",
+    "placeholderAlt": "Portrait placeholder for {{name}}",
+    "beyondEyebrow": "Beyond the Code",
+    "beyondTitle": "More than lines of code.",
+    "beyondText": "YourTrip is the result of collaboration, creativity, engineering and a shared vision. These are the real screens we built together.",
+    "shotCaption": "Screenshot of the running YourTrip build",
+    "shot": {
+      "plan": "Trip planner",
+      "ai": "AI Planner",
+      "discover": "Discover",
+      "stay": "Stay & Transport"
+    },
+    "builtEyebrow": "What We Built",
+    "builtTitle": "One vision. Many disciplines.",
+    "disciplines": {
+      "research": "Research & Product Planning",
+      "design": "UI/UX Design",
+      "frontend": "Frontend Engineering",
+      "backend": "Backend Engineering",
+      "ai": "AI Integration",
+      "experience": "Travel Experience Design"
+    },
+    "journeyEyebrow": "The Journey",
+    "journeyTitle": "How YourTrip came together.",
+    "journeyText": "The path from first idea to the experience you see today.",
+    "journey": {
+      "idea": "Initial Idea",
+      "research": "Product Research",
+      "design": "Design & Prototyping",
+      "frontend": "Frontend Development",
+      "backend": "Backend Integration",
+      "ai": "AI-Powered Features",
+      "final": "The Final Experience"
+    },
+    "finalTitle": "Built together. Ready to explore Egypt.",
+    "finalText": "Discover Egypt. Your Way.",
+    "finalCta": "Start discovering"
   }
 }
