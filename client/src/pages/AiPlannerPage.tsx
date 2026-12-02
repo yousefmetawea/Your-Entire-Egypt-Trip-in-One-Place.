@@ -12,6 +12,7 @@ import type {
   PlanResponse,
 } from '../../ai-api/contract';
 import { AiSparkIcon } from '../components/ai/AiSparkIcon';
+import { Reveal } from '../components/motion/Reveal';
 import { PlaceMedia } from '../components/places/PlaceMedia';
 import { Container } from '../components/ui/Container';
 import { usePageTitle } from '../hooks/usePageTitle';
@@ -31,6 +32,8 @@ interface Result {
   warnings: string[];
 }
 
+const STEP_KEYS = ['one', 'two', 'three'] as const;
+
 function Chip({
   active,
   onClick,
@@ -48,11 +51,7 @@ function Chip({
       aria-pressed={active}
       disabled={disabled && !active}
       onClick={onClick}
-      className={`min-h-10 cursor-pointer rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5A3A] disabled:cursor-not-allowed disabled:opacity-40 ${
-        active
-          ? 'border-[#101C15] bg-[#101C15] text-[#B6CE67]'
-          : 'border-[#B4BCA6] bg-[#F4F2E9] text-[#101C15] hover:border-[#101C15]'
-      }`}
+      className={`ai-chip ${active ? 'is-on' : ''}`}
     >
       {children}
     </button>
@@ -80,6 +79,7 @@ export default function AiPlannerPage() {
   const [result, setResult] = useState<Result | null>(null);
   const [errorText, setErrorText] = useState('');
   const resultRef = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const requestRef = useRef<PlanRequest | null>(null);
 
@@ -157,158 +157,193 @@ export default function AiPlannerPage() {
 
   const busy = loading !== null;
 
+  const summaryParts = [
+    t('ai.planner.form.daysValue', { count: days }),
+    t(`planner.budget.tiers.${budget}.label`),
+    t(`ai.planner.form.styles.${style}Hint`),
+    ...regions.map((region) => t(getAreaLabelKey(region))),
+  ];
+
+  function scrollToForm() {
+    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    formRef.current?.querySelector<HTMLElement>('button, input')?.focus({ preventScroll: true });
+  }
+
   return (
     <div className="yt-ivory yt-ai">
-      <header className="yt-dark relative isolate -mt-24 overflow-hidden bg-[#101C15] pb-16 pt-40 text-[#F4F2E9] md:-mt-28 md:pb-20">
+      {/* ------------------------------------------------------------- hero */}
+      <header className="yt-dark relative isolate -mt-24 overflow-hidden bg-[#101C15] pb-14 pt-40 text-[#F4F2E9] md:-mt-28 md:pb-20 md:pt-44">
         <div
           aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-[radial-gradient(760px_340px_at_85%_0%,rgba(182,206,103,0.18),transparent_70%)]"
+          className="absolute inset-0 -z-10 bg-[radial-gradient(760px_360px_at_88%_-10%,rgba(182,206,103,0.20),transparent_70%),radial-gradient(620px_320px_at_10%_110%,rgba(182,206,103,0.08),transparent_70%)]"
         />
+        <div aria-hidden="true" className="ai-hero-grid absolute inset-0 -z-10" />
+        <div aria-hidden="true" className="ai-hero-photo absolute inset-x-0 bottom-0 -z-10 h-[72%]" />
+        <div aria-hidden="true" className="ai-hero-fade absolute inset-x-0 bottom-0 -z-10 h-24" />
         <Container>
-          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-[#B6CE67]">
-            <AiSparkIcon className="size-4" />
-            {t('ai.planner.eyebrow')}
-          </p>
-          <h1 className="type-display mt-4 max-w-3xl text-[#F4F2E9]">{t('ai.planner.title')}</h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#F4F2E9]/75">
-            {t('ai.planner.subtitle')}
-          </p>
-          <p className="mt-6 inline-block rounded-full border border-[#B6CE67]/40 px-4 py-1.5 text-xs text-[#F4F2E9]/80">
-            {t('ai.notice')}
-          </p>
+          <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
+            <div>
+              <p className="ai-eyebrow flex items-center gap-2 text-[#B6CE67]">
+                <AiSparkIcon className="size-4" />
+                {t('ai.planner.eyebrow')}
+              </p>
+              <h1 className="type-display mt-4 max-w-2xl text-[#F4F2E9]">{t('ai.planner.title')}</h1>
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-[#F4F2E9]/75">
+                {t('ai.planner.subtitle')}
+              </p>
+              <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-[#F4F2E9]/15 bg-[#F4F2E9]/5 px-3.5 py-1.5 text-[11px] tracking-wide text-[#F4F2E9]/70">
+                <span className="size-1.5 rounded-full bg-[#B6CE67]" aria-hidden="true" />
+                {t('ai.notice')}
+              </p>
+            </div>
+
+            <ol className="ai-steps" aria-label={t('ai.planner.steps.label')}>
+              {STEP_KEYS.map((key, index) => (
+                <li key={key} className="ai-step">
+                  <span className="ai-step__num" aria-hidden="true">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <span className="ai-step__text">
+                    <span className="ai-step__title">{t(`ai.planner.steps.${key}.title`)}</span>
+                    <span className="ai-step__body">{t(`ai.planner.steps.${key}.body`)}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
         </Container>
       </header>
 
-      <Container className="grid gap-gutter-lg py-space-xl lg:grid-cols-12">
+      {/* --------------------------------------------------------- main area */}
+      <Container className="max-w-[74rem] py-space-xl">
         <form
-          className="space-y-6 rounded-3xl border border-[#CDD3C0] bg-[#F4F2E9] p-6 lg:col-span-4 lg:self-start"
+          ref={formRef}
+          className="ai-panel scroll-mt-28"
           onSubmit={(event) => {
             event.preventDefault();
             void generate();
           }}
         >
-          <fieldset>
-            <legend className="text-sm font-semibold text-[#101C15]">{t('ai.planner.form.days')}</legend>
-            <div className="mt-3 flex items-center gap-4">
-              <button
-                type="button"
-                aria-label={t('ai.planner.form.daysLess')}
-                disabled={days <= AI_LIMITS.minDays}
-                onClick={() => setDays(days - 1)}
-                className="size-11 cursor-pointer rounded-full border border-[#B4BCA6] text-xl text-[#101C15] hover:border-[#101C15] disabled:opacity-40"
-              >
-                −
-              </button>
-              <output aria-live="polite" className="min-w-24 text-center text-lg font-semibold text-[#101C15]">
-                {t('ai.planner.form.daysValue', { count: days })}
-              </output>
-              <button
-                type="button"
-                aria-label={t('ai.planner.form.daysMore')}
-                disabled={days >= AI_LIMITS.maxDays}
-                onClick={() => setDays(days + 1)}
-                className="size-11 cursor-pointer rounded-full border border-[#B4BCA6] text-xl text-[#101C15] hover:border-[#101C15] disabled:opacity-40"
-              >
-                +
-              </button>
-            </div>
-          </fieldset>
-
-          <fieldset>
-            <legend className="text-sm font-semibold text-[#101C15]">{t('ai.planner.form.budget')}</legend>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {AI_BUDGETS.map((item) => (
-                <Chip key={item} active={budget === item} onClick={() => setBudget(item)}>
-                  {t(`planner.budget.tiers.${item}.label`)}
-                </Chip>
-              ))}
-            </div>
-          </fieldset>
-
-          <fieldset>
-            <legend className="text-sm font-semibold text-[#101C15]">{t('ai.planner.form.interests')}</legend>
-            <p className="mt-1 text-xs text-[#3B4A3F]">{t('ai.planner.form.interestsHint')}</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {AI_CATEGORIES.map((item) => (
-                <Chip key={item} active={interests.includes(item)} onClick={() => setInterests(toggle(interests, item))}>
-                  {t(getCategoryLabelKey(item))}
-                </Chip>
-              ))}
-            </div>
-          </fieldset>
-
-          <fieldset>
-            <legend className="text-sm font-semibold text-[#101C15]">{t('ai.planner.form.regions')}</legend>
-            <p className="mt-1 text-xs text-[#3B4A3F]">
-              {t('ai.planner.form.regionsHint', { count: AI_LIMITS.maxRegions })}
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {AI_AREAS.map((item) => (
-                <Chip
-                  key={item}
-                  active={regions.includes(item)}
-                  disabled={regions.length >= AI_LIMITS.maxRegions}
-                  onClick={() => setRegions(toggle(regions, item))}
+          <div className="ai-panel__grid">
+            <fieldset className="ai-field">
+              <legend className="ai-label">{t('ai.planner.form.days')}</legend>
+              <div className="mt-4 flex items-center gap-4">
+                <button
+                  type="button"
+                  aria-label={t('ai.planner.form.daysLess')}
+                  disabled={days <= AI_LIMITS.minDays}
+                  onClick={() => setDays(days - 1)}
+                  className="ai-stepper"
                 >
-                  {t(getAreaLabelKey(item))}
-                </Chip>
-              ))}
-            </div>
-          </fieldset>
-
-          <fieldset>
-            <legend className="text-sm font-semibold text-[#101C15]">{t('ai.planner.form.style')}</legend>
-            <div className="mt-3 grid gap-2">
-              {AI_STYLES.map((item) => (
-                <label
-                  key={item}
-                  className={`flex cursor-pointer items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[#2F5A3A] ${
-                    style === item ? 'border-[#101C15] bg-[#101C15] text-[#F4F2E9]' : 'border-[#B4BCA6] text-[#101C15]'
-                  }`}
+                  −
+                </button>
+                <output aria-live="polite" className="ai-days">
+                  {t('ai.planner.form.daysValue', { count: days })}
+                </output>
+                <button
+                  type="button"
+                  aria-label={t('ai.planner.form.daysMore')}
+                  disabled={days >= AI_LIMITS.maxDays}
+                  onClick={() => setDays(days + 1)}
+                  className="ai-stepper"
                 >
-                  <span className="flex items-center gap-3">
+                  +
+                </button>
+              </div>
+            </fieldset>
+
+            <fieldset className="ai-field">
+              <legend className="ai-label">{t('ai.planner.form.budget')}</legend>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {AI_BUDGETS.map((item) => (
+                  <Chip key={item} active={budget === item} onClick={() => setBudget(item)}>
+                    {t(`planner.budget.tiers.${item}.label`)}
+                  </Chip>
+                ))}
+              </div>
+            </fieldset>
+
+            <fieldset className="ai-field">
+              <legend className="ai-label">{t('ai.planner.form.style')}</legend>
+              <div className="mt-4 grid gap-2">
+                {AI_STYLES.map((item) => (
+                  <label key={item} className={`ai-style ${style === item ? 'is-on' : ''}`}>
                     <input
                       type="radio"
                       name="ai-style"
                       value={item}
                       checked={style === item}
                       onChange={() => setStyle(item)}
-                      className="size-4 accent-[#B6CE67]"
+                      className="sr-only"
                     />
+                    <span className="ai-style__dot" aria-hidden="true" />
                     <span className="font-medium">{t(`ai.planner.form.styles.${item}`)}</span>
-                  </span>
-                  <span className={style === item ? 'text-[#B6CE67]' : 'text-[#3B4A3F]'}>
-                    {t(`ai.planner.form.styles.${item}Hint`)}
-                  </span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
+                    <span className="ai-style__hint">{t(`ai.planner.form.styles.${item}Hint`)}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
 
-          <button
-            type="submit"
-            disabled={busy}
-            className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#101C15] px-6 text-sm font-semibold text-[#B6CE67] transition-colors hover:bg-[#193426] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5A3A] disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <AiSparkIcon className="size-4" />
-            {loading === 'all' ? t('ai.planner.form.submitting') : t('ai.planner.form.submit')}
-          </button>
+            <fieldset className="ai-field">
+              <legend className="ai-label">{t('ai.planner.form.interests')}</legend>
+              <p className="mt-2 text-[13px] leading-relaxed text-[#3B4A3F]">
+                {t('ai.planner.form.interestsHint')}
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {AI_CATEGORIES.map((item) => (
+                  <Chip key={item} active={interests.includes(item)} onClick={() => setInterests(toggle(interests, item))}>
+                    {t(getCategoryLabelKey(item))}
+                  </Chip>
+                ))}
+              </div>
+            </fieldset>
+
+            <fieldset className="ai-field ai-field--wide">
+              <legend className="ai-label">{t('ai.planner.form.regions')}</legend>
+              <p className="mt-2 text-[13px] leading-relaxed text-[#3B4A3F]">
+                {t('ai.planner.form.regionsHint', { count: AI_LIMITS.maxRegions })}
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {AI_AREAS.map((item) => (
+                  <Chip
+                    key={item}
+                    active={regions.includes(item)}
+                    disabled={regions.length >= AI_LIMITS.maxRegions}
+                    onClick={() => setRegions(toggle(regions, item))}
+                  >
+                    {t(getAreaLabelKey(item))}
+                  </Chip>
+                ))}
+              </div>
+            </fieldset>
+          </div>
+
+          <div className="ai-panel__foot">
+            <p className="ai-summary" aria-live="polite">
+              <span className="ai-summary__label">{t('ai.planner.form.summaryLabel')}</span>
+              {summaryParts.join(' · ')}
+            </p>
+            <button type="submit" disabled={busy} className="ai-cta">
+              <AiSparkIcon className="size-4" />
+              {loading === 'all' ? t('ai.planner.form.submitting') : t('ai.planner.form.submit')}
+            </button>
+          </div>
         </form>
 
-        <div className="lg:col-span-8" ref={resultRef} tabIndex={-1} aria-live="polite">
-          {loading === 'all' ? (
-            <div className="space-y-4" role="status">
-              <p className="text-sm font-medium text-[#3B4A3F]">{t('ai.planner.loading')}</p>
-              {[0, 1, 2].map((item) => (
-                <div key={item} className="h-40 animate-pulse rounded-3xl bg-[#DDE1D0]" />
-              ))}
-            </div>
-          ) : null}
-
-          {errorText ? (
-            <p role="alert" className="mb-4 rounded-2xl border border-[#B4BCA6] bg-[#F4F2E9] px-4 py-3 text-sm text-[#7A2E1F]">
+        <div className="mt-space-lg scroll-mt-28" ref={resultRef} tabIndex={-1} aria-live="polite">
+          {errorText && !result ? (
+            <p role="alert" className="ai-alert">
               {errorText}
             </p>
+          ) : null}
+
+          {loading === 'all' ? (
+            <div className="space-y-4" role="status">
+              <p className="ai-label">{t('ai.planner.loading')}</p>
+              {[0, 1, 2].map((item) => (
+                <div key={item} className="ai-skeleton" />
+              ))}
+            </div>
           ) : null}
 
           {result && loading !== 'all' ? (
@@ -320,13 +355,77 @@ export default function AiPlannerPage() {
               onRegenerateAll={() => void generate()}
               onRegenerateDay={(index) => void generate(index)}
               onRetryAi={() => void generate()}
+              onEdit={scrollToForm}
             />
           ) : null}
+
+          {!result && !errorText && loading === null ? <EmptyState places={places} /> : null}
         </div>
       </Container>
     </div>
   );
 }
+
+/* ------------------------------------------------------------- empty state */
+
+function EmptyState({ places }: { places: Place[] }) {
+  const { t, i18n } = useTranslation();
+  const ar = i18n.language?.startsWith('ar');
+  const sample = places.slice(0, 3);
+
+  return (
+    <section className="ai-empty" aria-labelledby="ai-empty-title">
+      <div className="ai-empty__grid">
+        <div className="ai-empty__head">
+          <p className="ai-label">{t('ai.planner.empty.eyebrow')}</p>
+          <h2 id="ai-empty-title" className="type-section mt-2 text-[#101C15]">
+            {t('ai.planner.empty.title')}
+          </h2>
+          <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-[#3B4A3F]">{t('ai.planner.empty.body')}</p>
+
+          <ul className="ai-empty__notes">
+            {['note1', 'note2', 'note3'].map((key, index) => (
+              <li key={key}>
+                <span className="ai-empty__note-num" aria-hidden="true">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                {t(`ai.planner.empty.${key}`)}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {sample.length >= 2 ? (
+          <aside className="ai-preview" aria-label={t('ai.planner.empty.previewTitle')}>
+            <div className="ai-preview__head">
+              <span className="ai-preview__tag">{t('ai.planner.empty.previewTag')}</span>
+              <span className="ai-preview__title">{t('ai.planner.empty.previewTitle')}</span>
+            </div>
+            <ol className="ai-preview__list">
+              {sample.map((place, index) => (
+                <li key={place.id} className="ai-preview__row">
+                  <span className="ai-preview__num" aria-hidden="true">
+                    {index + 1}
+                  </span>
+                  <PlaceMedia place={place} sizes="72px" className="ai-preview__media" />
+                  <span className="ai-preview__text">
+                    <span className="ai-preview__name">
+                      {ar && place.name.ar ? place.name.ar : place.name.en}
+                    </span>
+                    <span className="ai-preview__area">{t(getAreaLabelKey(place.area))}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <p className="ai-preview__note">{t('ai.planner.empty.previewNote')}</p>
+          </aside>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+/* ----------------------------------------------------------------- result */
 
 function ResultView({
   result,
@@ -336,6 +435,7 @@ function ResultView({
   onRegenerateAll,
   onRegenerateDay,
   onRetryAi,
+  onEdit,
 }: {
   result: Result;
   byId: Map<string, Place>;
@@ -344,70 +444,96 @@ function ResultView({
   onRegenerateAll: () => void;
   onRegenerateDay: (index: number) => void;
   onRetryAi: () => void;
+  onEdit: () => void;
 }) {
   const { t } = useTranslation();
   const busy = loading !== null;
+  const stops = result.days.reduce((total, day) => total + day.stops.length, 0);
+
   return (
-    <div className="space-y-5">
-      <div
-        className={`rounded-2xl border px-4 py-3 text-sm ${
-          result.source === 'ai'
-            ? 'border-[#B6CE67] bg-[#B6CE67]/25 text-[#101C15]'
-            : 'border-[#B4BCA6] bg-[#E4E4D6] text-[#101C15]'
-        }`}
-      >
-        <p>{t(result.source === 'ai' ? 'ai.planner.banner.ai' : 'ai.planner.banner.fallback')}</p>
-        {result.warnings.length > 0 ? <p className="mt-1 text-xs">{t('ai.planner.banner.warnings')}</p> : null}
+    <div className="space-y-6">
+      <div className="ai-result-head">
+        <div>
+          <p className="ai-label">{t('ai.planner.result.title')}</p>
+          <h2 className="type-section mt-2 text-[#101C15]">
+            {t('ai.planner.form.daysValue', { count: result.days.length })} ·{' '}
+            {t('ai.planner.result.stops', { count: stops })}
+          </h2>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={`ai-source ${result.source === 'ai' ? 'is-ai' : ''}`}>
+            <span className="ai-source__dot" aria-hidden="true" />
+            {t(result.source === 'ai' ? 'ai.planner.banner.shortAi' : 'ai.planner.banner.shortFallback')}
+          </span>
+          <button type="button" disabled={busy} onClick={onEdit} className="ai-ghost">
+            {t('ai.planner.result.edit')}
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={result.source === 'ai' ? onRegenerateAll : onRetryAi}
+            className="ai-ghost"
+          >
+            {t(result.source === 'ai' ? 'ai.planner.result.regenerateAll' : 'ai.planner.result.tryAi')}
+          </button>
+        </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="type-section text-[#101C15]">{t('ai.planner.result.title')}</h2>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={result.source === 'ai' ? onRegenerateAll : onRetryAi}
-          className="min-h-10 cursor-pointer rounded-full border border-[#101C15] px-5 text-sm font-semibold text-[#101C15] hover:bg-[#101C15] hover:text-[#B6CE67] disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {t(result.source === 'ai' ? 'ai.planner.result.regenerateAll' : 'ai.planner.result.tryAi')}
-        </button>
-      </div>
-
-      {result.summary ? (
-        <p className="max-w-3xl text-base leading-relaxed text-[#3B4A3F]">{result.summary}</p>
+      {result.source === 'fallback' ? (
+        <p className="ai-note">{t('ai.planner.banner.fallback')}</p>
       ) : null}
 
-      <ol className="space-y-5">
+      {result.warnings.length > 0 ? (
+        <p className="ai-note">{t('ai.planner.banner.warnings')}</p>
+      ) : null}
+
+      {result.summary ? (
+        <p className="ai-result-summary">{result.summary}</p>
+      ) : null}
+
+      <ol className="ai-days-list">
         {result.days.map((day, dayIndex) => (
-          <li key={day.day} className="overflow-hidden rounded-3xl border border-[#CDD3C0] bg-[#F4F2E9]">
-            <div className="flex flex-wrap items-center justify-between gap-3 bg-[#101C15] px-5 py-4 text-[#F4F2E9]">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#B6CE67]">
-                  {t('ai.planner.result.day', { day: day.day })}
-                </p>
-                <h3 className="mt-1 text-lg font-semibold">
-                  {day.title || t('ai.planner.result.dayTitleFallback', { day: day.day })}
-                </h3>
-              </div>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => onRegenerateDay(dayIndex)}
-                className="min-h-9 cursor-pointer rounded-full border border-[#B6CE67]/60 px-4 text-xs font-semibold text-[#B6CE67] hover:bg-[#B6CE67] hover:text-[#101C15] disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {loading === dayIndex
-                  ? t('ai.planner.loadingDay', { day: day.day })
-                  : t('ai.planner.result.regenerateDay')}
-              </button>
-            </div>
-            <ol className="divide-y divide-[#CDD3C0]">
-              {day.stops.map((stop, stopIndex) => {
-                const place = byId.get(stop.placeId);
-                if (!place) return null;
-                return (
-                  <StopRow key={stop.placeId} place={place} why={stop.why} index={stopIndex + 1} lang={lang} />
-                );
-              })}
-            </ol>
+          <li key={day.day}>
+            <Reveal delay={dayIndex * 0.04}>
+              <article className="ai-day">
+                <header className="ai-day__head">
+                  <div>
+                    <p className="ai-day__label">{t('ai.planner.result.day', { day: day.day })}</p>
+                    {day.title ? <h3 className="ai-day__title">{day.title}</h3> : null}
+                  </div>
+                  <div className="ai-day__actions">
+                    <span className="ai-day__count">{t('ai.planner.result.stops', { count: day.stops.length })}</span>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => onRegenerateDay(dayIndex)}
+                      className="ai-ghost ai-ghost--sm"
+                    >
+                      {loading === dayIndex
+                        ? t('ai.planner.loadingDay', { day: day.day })
+                        : t('ai.planner.result.regenerateDay')}
+                    </button>
+                  </div>
+                </header>
+
+                <ol className="ai-timeline">
+                  {day.stops.map((stop, stopIndex) => {
+                    const place = byId.get(stop.placeId);
+                    if (!place) return null;
+                    return (
+                      <StopRow
+                        key={stop.placeId}
+                        place={place}
+                        why={stop.why}
+                        index={stopIndex + 1}
+                        last={stopIndex === day.stops.length - 1}
+                        lang={lang}
+                      />
+                    );
+                  })}
+                </ol>
+              </article>
+            </Reveal>
           </li>
         ))}
       </ol>
@@ -415,44 +541,44 @@ function ResultView({
   );
 }
 
-function StopRow({ place, why, index, lang }: { place: Place; why: string; index: number; lang: 'en' | 'ar' }) {
+function StopRow({
+  place,
+  why,
+  index,
+  last,
+  lang,
+}: {
+  place: Place;
+  why: string;
+  index: number;
+  last: boolean;
+  lang: 'en' | 'ar';
+}) {
   const { t } = useTranslation();
   const name = lang === 'ar' && place.name.ar ? place.name.ar : place.name.en;
   const desc = (lang === 'ar' && place.description?.ar ? place.description.ar : place.description?.en) ?? '';
   const snippet = desc.length > 150 ? `${desc.slice(0, 149).trimEnd()}…` : desc;
   const duration = getDurationLabel(place.avgVisitMinutes);
   return (
-    <li className="flex gap-4 p-4 sm:p-5">
-      <PlaceMedia
-        place={place}
-        sizes="120px"
-        className="h-24 w-24 shrink-0 rounded-2xl sm:h-28 sm:w-32"
-      />
+    <li className="ai-stop">
+      <div className="ai-stop__rail" aria-hidden="true">
+        <span className="ai-stop__num">{index}</span>
+        {!last ? <span className="ai-stop__line" /> : null}
+      </div>
+      <PlaceMedia place={place} sizes="140px" className="ai-stop__media" />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="flex size-6 items-center justify-center rounded-full bg-[#B6CE67] text-xs font-bold text-[#101C15]">
-            {index}
-          </span>
-          <h4 className="text-base font-semibold text-[#101C15]">{name}</h4>
-          <span className="rounded-full border border-[#B4BCA6] px-2.5 py-0.5 text-xs text-[#3B4A3F]">
-            {t(getAreaLabelKey(place.area))}
-          </span>
+          <h4 className="ai-stop__name">{name}</h4>
+          <span className="ai-tag">{t(getAreaLabelKey(place.area))}</span>
         </div>
-        <p className="mt-2 text-sm leading-relaxed text-[#101C15]">
-          <span className="font-semibold">{t('ai.planner.result.why')}: </span>
+        <p className="ai-stop__why">
+          <span className="ai-stop__why-label">{t('ai.planner.result.why')}</span>
           {why || t('ai.planner.result.whyFallback')}
         </p>
-        {snippet ? <p className="mt-1 text-sm leading-relaxed text-[#3B4A3F]">{snippet}</p> : null}
-        <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
-          {duration ? (
-            <span className="text-[#3B4A3F]">
-              {t('ai.planner.result.visit', { duration: t(duration.key, duration.values) })}
-            </span>
-          ) : null}
-          <Link
-            to={`/places/${place.slug}`}
-            className="font-semibold text-[#2F5A3A] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-[#2F5A3A]"
-          >
+        {snippet ? <p className="ai-stop__desc">{snippet}</p> : null}
+        <div className="ai-stop__meta">
+          {duration ? <span>{t('ai.planner.result.visit', { duration: t(duration.key, duration.values) })}</span> : null}
+          <Link to={`/places/${place.slug}`} className="ai-stop__link">
             {t('ai.planner.result.viewPlace')} <span aria-hidden="true" className="inline-block rtl:rotate-180">→</span>
           </Link>
         </div>

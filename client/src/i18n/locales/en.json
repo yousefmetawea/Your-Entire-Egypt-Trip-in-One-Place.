@@ -1177,10 +1177,7 @@
       "noStops": "No stops on this day.",
       "noPhoto": "No photo for this day",
       "notes": "Your notes",
-      "spend": "Estimated spend",
-      "memoriesTitle": "Photos and memories",
-      "memoriesBody": "YourTrip does not store photos or journal entries yet. For now your story is built from your itinerary and the notes you write on each stop in the builder. Those notes show up here under their day.",
-      "addNotes": "Add notes to your stops"
+      "spend": "Estimated spend"
     }
   },
   "ai": {
@@ -1214,7 +1211,8 @@
           "packedHint": "4 stops a day"
         },
         "submit": "Plan my trip",
-        "submitting": "Planning..."
+        "submitting": "Planning...",
+        "summaryLabel": "Your choices"
       },
       "loading": "Building your itinerary...",
       "loadingDay": "Rebuilding day {{day}}...",
@@ -1236,7 +1234,9 @@
       "banner": {
         "ai": "Built by AI from the Discover places. Check hours and prices on each place page before you go.",
         "fallback": "This itinerary was NOT made by AI. It comes from our standard planner because AI is not available now.",
-        "warnings": "Some AI suggestions were removed because they did not match our places."
+        "warnings": "Some AI suggestions were removed because they did not match our places.",
+        "shortAi": "Built by AI",
+        "shortFallback": "Standard planner"
       },
       "errors": {
         "rate_limited": "You reached the AI limit for now. Try again in a few minutes.",
@@ -1253,6 +1253,32 @@
         "title": "Want a plan in seconds?",
         "body": "Let AI build a day-by-day Egypt route from the places in Discover.",
         "button": "Try the AI planner"
+      },
+      "steps": {
+        "label": "How it works",
+        "one": {
+          "title": "Pick your days",
+          "body": "Days, budget, and the pace you want."
+        },
+        "two": {
+          "title": "We build the route",
+          "body": "Day by day, only from places in Discover."
+        },
+        "three": {
+          "title": "Refine any day",
+          "body": "Regenerate one day and keep the rest."
+        }
+      },
+      "empty": {
+        "eyebrow": "Nothing planned yet",
+        "title": "Your itinerary appears here",
+        "body": "Fill in the choices above and we turn them into a day-by-day route using the places in Discover.",
+        "note1": "Every stop links to its full place page.",
+        "note2": "You can rebuild a single day on its own.",
+        "note3": "Hours and prices stay on the place page.",
+        "previewTag": "Example",
+        "previewTitle": "What a day looks like",
+        "previewNote": "Every stop is a real place from Discover. Your plan is built from these."
       }
     },
     "ask": {
