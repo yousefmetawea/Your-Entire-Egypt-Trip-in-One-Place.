@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import argon2 from 'argon2';
+import { hashPassword, verifyPassword } from '../utils/password.js';
 import { UserModel, type IUser } from '../models/User.js';
 import { ApiError } from '../errors/ApiError.js';
 import { generateToken, type TokenPayload } from '../utils/jwt.js';
@@ -37,7 +37,7 @@ export class AuthService {
     }
 
     // 2. Hash password securely using Argon2
-    const passwordHash = await argon2.hash(input.password);
+    const passwordHash = await hashPassword(input.password);
 
     // 3. Create user record
     const userId = `user_${crypto.randomUUID()}`;
@@ -77,16 +77,14 @@ export class AuthService {
     const userDoc = await UserModel.findOne({ email: normalizedEmail });
     if (!userDoc) {
       // Execute dummy verify to protect against timing attacks
-      await argon2
-        .verify(
-          '$argon2id$v=19$m=65536,t=3,p=4$dummyhashdummyhashdummy$dummyhashdummyhashdummy',
-          input.password,
-        )
-        .catch(() => false);
+      await verifyPassword(
+        '$argon2id$v=19$m=65536,t=3,p=4$ZHVtbXlzYWx0ZHVtbXlzYWx0$ZHVtbXloYXNoZHVtbXloYXNoZHVtbXloYXNoMTIzNDU',
+        input.password,
+      );
       throw invalidCredentialsError;
     }
 
-    const isMatch = await argon2.verify(userDoc.passwordHash, input.password);
+    const isMatch = await verifyPassword(userDoc.passwordHash, input.password);
     if (!isMatch) {
       throw invalidCredentialsError;
     }

@@ -2,7 +2,7 @@ import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
-import { env } from './config/env.js';
+import { env, parseOrigins } from './config/env.js';
 import { requestLogger } from './middleware/requestLogger.js';
 import { csrfProtection } from './middleware/csrf.js';
 import { globalRateLimiter } from './middleware/rateLimiter.js';
@@ -10,9 +10,10 @@ import { errorHandler } from './middleware/errorHandler.js';
 
 export const app = express();
 
-// 1. Trust proxy in production if behind reverse proxy
-if (env.nodeEnv === 'production') {
-  app.set('trust proxy', 1);
+// 1. Trust proxy in production if behind reverse proxy. TRUST_PROXY_HOPS is the number of
+// proxies in front of the app (default 1). It decides which IP the rate limiter sees.
+if (env.nodeEnv === 'production' && env.trustProxyHops > 0) {
+  app.set('trust proxy', env.trustProxyHops);
 }
 
 // 2. Security headers via Helmet
@@ -26,7 +27,7 @@ app.use(
 // 3. Strict CORS configuration
 app.use(
   cors({
-    origin: env.clientOrigin,
+    origin: parseOrigins(env.clientOrigin),
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],

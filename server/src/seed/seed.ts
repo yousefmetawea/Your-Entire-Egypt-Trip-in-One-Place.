@@ -3,7 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import ts from 'typescript';
 import mongoose from 'mongoose';
-import argon2 from 'argon2';
+import { hashPassword } from '../utils/password.js';
 import { connectDatabase, disconnectDatabase } from '../config/database.js';
 import { env } from '../config/env.js';
 import {
@@ -135,7 +135,7 @@ export async function runSeed(options: SeedOptions = {}): Promise<SeedResult> {
   if (createTestUser && env.nodeEnv !== 'production') {
     const existingUser = await UserModel.findOne({ email: 'alex@example.com' });
     if (!existingUser) {
-      const passwordHash = await argon2.hash('CairoAlex2026!');
+      const passwordHash = await hashPassword('CairoAlex2026!');
       await UserModel.create({
         id: 'user_alex_default',
         name: 'Alex Traveler',

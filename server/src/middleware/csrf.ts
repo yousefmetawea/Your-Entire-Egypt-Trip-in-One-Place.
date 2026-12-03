@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from 'express';
 import { ApiError } from '../errors/ApiError.js';
-import { env } from '../config/env.js';
+import { env, parseOrigins } from '../config/env.js';
 
 const STATE_MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
@@ -19,10 +19,10 @@ export function csrfProtection(req: Request, _res: Response, next: NextFunction)
 
   // 1. Origin header check
   const origin = req.headers.origin;
-  const clientOrigin = env.clientOrigin;
+  const allowedOrigins = parseOrigins(env.clientOrigin);
 
   // In production, reject any state-mutating request without an origin or whose origin doesn't match clientOrigin
-  if (origin && origin !== clientOrigin) {
+  if (origin && !allowedOrigins.includes(origin)) {
     return next(
       ApiError.forbidden(`Cross-origin request rejected from unauthorized origin: ${origin}`),
     );
@@ -30,7 +30,9 @@ export function csrfProtection(req: Request, _res: Response, next: NextFunction)
 
   // In production or when sec-fetch-site indicates cross-site, enforce origin presence
   const secFetchSite = req.headers['sec-fetch-site'];
-  if (secFetchSite === 'cross-site') {
+  // A cross-site request is fine when its Origin is on the whitelist (the Vercel frontend calling
+  // a separate API domain). Without an Origin header it stays blocked.
+  if (secFetchSite === 'cross-site' && !(origin && allowedOrigins.includes(origin))) {
     return next(ApiError.forbidden('Cross-site requests are strictly blocked.'));
   }
 

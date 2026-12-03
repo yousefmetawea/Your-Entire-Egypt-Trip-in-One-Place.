@@ -1,7 +1,9 @@
 import type { Server } from 'http';
+import mongoose from 'mongoose';
 import { app } from './app.js';
 import { env } from './config/env.js';
 import { connectDatabase, disconnectDatabase } from './config/database.js';
+import './models/index.js';
 import { BookingRequestModel } from './models/BookingRequest.js';
 import { BookingsService } from './services/bookings.service.js';
 
@@ -20,6 +22,17 @@ async function startServer(): Promise<void> {
       await BookingRequestModel.syncIndexes();
     } catch (error) {
       console.error('[Server] Booking data check failed (continuing):', error);
+    }
+
+    // 1c. Production connects with autoIndex off, so create the schema indexes here. This only
+    // adds missing indexes (it never drops any). The unique ones (user email, trip id, share token)
+    // are what keep data consistent, so a failure is logged loudly.
+    try {
+      for (const model of Object.values(mongoose.models)) {
+        await model.createIndexes();
+      }
+    } catch (error) {
+      console.error('[Server] Creating database indexes failed (continuing):', error);
     }
 
     // 2. Start HTTP listener
