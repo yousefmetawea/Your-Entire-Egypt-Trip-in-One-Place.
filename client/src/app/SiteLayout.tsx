@@ -70,6 +70,7 @@ export function SiteLayout() {
       links: [
         { label: t('footer.discover'), href: '/discover' },
         { label: t('footer.stayTransport'), href: '/stay-transport' },
+        { label: t('footer.team'), href: '/team' },
       ],
     },
     {

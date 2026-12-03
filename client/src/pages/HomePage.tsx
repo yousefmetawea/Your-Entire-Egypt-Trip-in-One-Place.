@@ -9,7 +9,6 @@ import { CuratedJourneysSection } from '../components/landing/CuratedJourneysSec
 import { HowItWorks } from '../components/landing/HowItWorks';
 import { FaqSection } from '../components/landing/FaqSection';
 import { FinalCtaSection } from '../components/landing/FinalCtaSection';
-import { TrustStrip } from '../components/landing/TrustStrip';
 import { CategoryChips } from '../components/places/CategoryChips';
 import type { CategoryChipValue } from '../components/places/CategoryChips';
 import { Container } from '../components/ui/Container';
@@ -65,9 +64,6 @@ export default function HomePage() {
 
         {/* 9. Final Cinematic Call-to-Action */}
         <FinalCtaSection />
-
-        {/* 10. Honesty & Transparency Strip */}
-        <TrustStrip />
       </div>
     </>
   );

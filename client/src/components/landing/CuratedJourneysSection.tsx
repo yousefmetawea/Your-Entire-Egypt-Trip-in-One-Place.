@@ -7,6 +7,7 @@ import { Container } from '../ui/Container';
 import { Section } from '../ui/Section';
 import { LuxuryButton } from '../ui/LuxuryButton';
 import { ArrowRightIcon, CalendarIcon } from '../ui/icons';
+import { countJourneyStops } from '../../lib/journeys';
 
 export function CuratedJourneysSection() {
   const { i18n } = useTranslation();
@@ -14,7 +15,7 @@ export function CuratedJourneysSection() {
   const { data: trips } = useReadyMadeTrips();
 
   return (
-    <Section tone="canvas" spacing="md" className="border-b border-hairline overflow-hidden">
+    <Section id="journeys" tone="canvas" spacing="md" className="border-b border-hairline overflow-hidden">
       <Container>
         {/* Editorial Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-2xl pb-space-lg border-b border-hairline">
@@ -76,7 +77,7 @@ export function CuratedJourneysSection() {
                         </span>
                         <span>·</span>
                         <span className="inline-flex items-center gap-1 font-medium text-primary">
-                          {trip.days.length} {isAr ? 'محطات' : 'Stops'}
+                          {countJourneyStops(trip)} {isAr ? 'محطات' : 'Stops'}
                         </span>
                       </div>
 
@@ -93,11 +94,14 @@ export function CuratedJourneysSection() {
 
                     {/* Bottom Action */}
                     <div className="mt-space-lg pt-space-md border-t border-hairline/80 flex items-center justify-between">
-                      <span className="type-label-sm text-secondary font-semibold">
-                        {isAr ? 'قابل للتعديل بالكامل' : '100% Customizable'}
-                      </span>
                       <AppLink
-                        href={`/trip/${trip.id}`}
+                        href={`/journeys/${trip.id}?customize=1`}
+                        className="type-label-sm inline-flex min-h-8 items-center text-secondary font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+                      >
+                        {isAr ? 'قابل للتعديل بالكامل' : '100% Customizable'}
+                      </AppLink>
+                      <AppLink
+                        href={`/journeys/${trip.id}`}
                         className="inline-flex min-h-8 items-center gap-1 text-sm font-semibold text-primary hover:text-secondary transition-colors group-hover:translate-x-1 rtl:group-hover:-translate-x-1"
                       >
                         <span>{isAr ? 'استكشف المسار' : 'View Journey'}</span>

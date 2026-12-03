@@ -76,49 +76,27 @@
     "how": {
       "eyebrow": "How it works",
       "title": "A simple way to begin.",
-      "description": "Discovery is available now. Planning and booking tools are in development.",
-      "note": "Booking tools are not available yet.",
-      "available": "Available now",
-      "inDevelopment": "In development",
+      "description": "Find places, plan your days, and keep your whole trip in one place.",
       "steps": {
         "explore": {
           "title": "Explore the catalog",
-          "body": "Browse places across Cairo and Giza, organized by area and interest."
+          "body": "Browse places across Cairo and Giza, organized by area and interest.",
+          "cta": "Browse places"
         },
         "refine": {
           "title": "Refine your shortlist",
-          "body": "Search by name or area, then explore places by category."
+          "body": "Search by name or area, then explore places by category.",
+          "cta": "Search the catalog"
         },
         "shape": {
           "title": "Shape your days",
-          "body": "The trip creator will turn your choices into a day-by-day itinerary."
+          "body": "Answer a few questions or ask the AI planner for a day-by-day itinerary built from the catalog, then edit it your way.",
+          "cta": "Start planning"
         },
         "keep": {
           "title": "Keep it together",
-          "body": "Your trip dashboard will hold the plan, stay, and transport details in one place."
-        }
-      }
-    },
-    "trust": {
-      "eyebrow": "Honest by design",
-      "title": "Clear labels, no live-price claims.",
-      "description": "A Greater Cairo focus, with estimated prices clearly labeled.",
-      "items": {
-        "focus": {
-          "title": "Cairo & Giza focus",
-          "body": "Places are organized across six areas in Cairo and Giza."
-        },
-        "demo": {
-          "title": "Honest details",
-          "body": "Details that are not yet supplied are left out rather than invented."
-        },
-        "prices": {
-          "title": "No live-price claims",
-          "body": "No prices or availability are shown as live."
-        },
-        "planning": {
-          "title": "Planning is in development",
-          "body": "Discovery and planning are available now; booking tools are not."
+          "body": "My Trip holds your itinerary, saved places, stay and transport, with estimated costs in one place.",
+          "cta": "Open My Trip"
         }
       }
     },
@@ -127,6 +105,35 @@
       "headline": "YourTrip Egypt Travel",
       "tagline": "YourTrip: your whole Egypt trip, planned in one place",
       "cta": "Plan my trip"
+    }
+  },
+  "journey": {
+    "back": "Back to journeys",
+    "eyebrow": "Curated journey",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "stops_one": "{{count}} stop",
+    "stops_other": "{{count}} stops",
+    "day": "Day {{number}}",
+    "emptyDay": "No stops listed for this day.",
+    "itineraryLabel": "Day-by-day itinerary",
+    "customizeCta": "Customize this itinerary",
+    "fromScratch": "Build from scratch",
+    "metaDescription": "{{title}}: a day-by-day journey built from places in the catalog. Customize it and make it yours. No live prices or bookings.",
+    "notFoundTitle": "This journey is not available.",
+    "notFoundBody": "The link may be outdated, or this journey may not exist.",
+    "errorTitle": "We couldn't load this journey.",
+    "errorBody": "Check your connection and try again.",
+    "customize": {
+      "title": "Make it your own",
+      "body": "This creates your own editable copy of the itinerary in the trip builder. The original journey does not change. Costs shown there are estimates only.",
+      "startDate": "Start date",
+      "travelers": "Travelers",
+      "submit": "Open in trip builder",
+      "creating": "Creating your trip...",
+      "errorDate": "Choose a valid start date.",
+      "errorTravelers": "Enter between 1 and 20 travelers.",
+      "errorGeneric": "We couldn't create your trip. Please try again."
     }
   },
   "discover": {
@@ -809,6 +816,7 @@
     "accountHeading": "Account",
     "discover": "Discover",
     "stayTransport": "Stay & Transport",
+    "team": "Meet the team",
     "plan": "Plan a Trip",
     "myTrip": "My Trip",
     "signIn": "Sign in",

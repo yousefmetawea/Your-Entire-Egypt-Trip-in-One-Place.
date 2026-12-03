@@ -11,6 +11,7 @@ const DiscoverPage = lazy(() => import('../pages/DiscoverPage'));
 const PlaceDetailsPage = lazy(() => import('../pages/PlaceDetailsPage'));
 const TripCreatorPage = lazy(() => import('../pages/TripCreatorPage'));
 const AiPlannerPage = lazy(() => import('../pages/AiPlannerPage'));
+const JourneyPage = lazy(() => import('../pages/JourneyPage'));
 const TripPage = lazy(() => import('../pages/TripPage'));
 const StayTransportPage = lazy(() => import('../pages/StayTransportPage'));
 const AdminBookingsPage = lazy(() => import('../pages/AdminBookingsPage'));
@@ -68,6 +69,15 @@ const routes: RouteObject[] = [
               title: 'AI trip planner',
               description:
                 'Get a day-by-day Egypt itinerary built only from the places in Discover. AI by Google Gemini, with a standard planner as backup.',
+            },
+          },
+          {
+            path: 'journeys/:id',
+            element: <JourneyPage />,
+            handle: {
+              title: 'Curated journey',
+              description:
+                'A day-by-day journey built from places in the catalog. Customize it in the trip builder. No live prices or bookings.',
             },
           },
           {
