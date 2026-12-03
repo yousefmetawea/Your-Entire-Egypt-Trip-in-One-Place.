@@ -51,7 +51,7 @@
       "errorTitle": "We couldn’t load the featured places.",
       "errorDescription": "Please try again. No place data has been changed.",
       "retry": "Retry",
-      "emptyTitle": "Featured places are not available yet.",
+      "emptyTitle": "No featured places to show right now.",
       "emptyDescription": "Explore the full catalog instead."
     },
     "trips": {
@@ -216,8 +216,8 @@
     },
     "gallery": {
       "label": "Place gallery",
-      "emptyTitle": "Imagery is being prepared.",
-      "emptyDescription": "No photographs are available for this place yet.",
+      "emptyTitle": "No photos listed for this place.",
+      "emptyDescription": "Photographs for this place are not listed.",
       "open": "Open image {{index}} of {{total}}",
       "more": "+{{count}} more",
       "credit": "Photo: {{credit}}",
@@ -232,8 +232,8 @@
       "eyebrow": "The story",
       "title": "About this place",
       "historyLabel": "History",
-      "emptyTitle": "Description coming soon.",
-      "emptyDescription": "Verified description and history for this place are not available yet."
+      "emptyTitle": "No description listed for this place.",
+      "emptyDescription": "See the practical details and nearby places below."
     },
     "practical": {
       "eyebrow": "Plan your visit",
@@ -242,9 +242,9 @@
       "estimated": "Estimated",
       "lastUpdated": "Last updated {{date}}",
       "lastUpdatedMissing": "Last updated date not provided",
-      "priceMissing": "Price information is not available yet.",
+      "priceMissing": "Price not listed.",
       "hoursLabel": "Opening hours",
-      "hoursMissing": "Opening hours are not available yet.",
+      "hoursMissing": "Opening hours not listed.",
       "daily": "Daily, {{opens}}–{{closes}}",
       "seeWeekly": "See weekly hours",
       "viewHours": "View weekly hours",
@@ -299,8 +299,8 @@
       "errorTitle": "We couldn’t load nearby places.",
       "errorDescription": "Please try again. No place data has been changed.",
       "retry": "Retry",
-      "emptyTitle": "No nearby places to show yet.",
-      "emptyDescription": "Related places have not been added to the catalog yet.",
+      "emptyTitle": "No nearby places listed.",
+      "emptyDescription": "Browse the full catalog to find more places.",
       "moreInArea": "More in {{area}}: nothing is within walking distance of this visit, so here are other places in the same area."
     },
     "tips": {
@@ -421,10 +421,9 @@
     "interests": {
       "title": "What are you interested in?",
       "description": "Choose one or more themes. The draft will match places by category or tag.",
-      "foodUnavailable": "Food places aren’t available in the catalog yet",
       "selectedCount_one": "{{count}} interest selected",
       "selectedCount_other": "{{count}} interests selected",
-      "note": "Food is shown for context only. No food places are available in the catalog yet."
+      "note": "Choose at least one theme. Your draft will match places in those categories."
     },
     "stay": {
       "title": "Where would you like to stay?",
@@ -570,7 +569,7 @@
       "priceLabel": "Estimated price",
       "lastUpdated": "Last updated {{date}}",
       "lastUpdatedMissing": "Last updated date not provided",
-      "priceMissing": "Price information is not available yet."
+      "priceMissing": "Price not listed."
     },
     "builder": {
       "eyebrow": "Build your itinerary",
@@ -775,8 +774,7 @@
     "categories": {
       "history": "History",
       "culture": "Culture",
-      "adventure": "Adventure",
-      "food": "Food"
+      "adventure": "Adventure"
     },
     "areas": {
       "giza": "Giza",

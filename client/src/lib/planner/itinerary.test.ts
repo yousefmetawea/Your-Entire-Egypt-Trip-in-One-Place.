@@ -136,13 +136,13 @@ describe('generateItinerary', () => {
     const result = generateItinerary(
       input({
         places: [place('giza-a', 'giza')],
-        answers: { ...answers, interests: ['food'] },
+        answers: { ...answers, interests: ['adventure'] },
       }),
     );
 
     expect(result).toEqual({
       ok: false,
-      warnings: [{ code: 'no-matches' }, { code: 'unmatched-interests', categories: ['food'] }],
+      warnings: [{ code: 'no-matches' }, { code: 'unmatched-interests', categories: ['adventure'] }],
     });
   });
 
@@ -294,7 +294,7 @@ describe('generateItinerary', () => {
     const result = generateItinerary(
       input({
         places: [place('giza-a', 'giza')],
-        answers: { ...answers, interests: ['history', 'food'] },
+        answers: { ...answers, interests: ['history', 'adventure'] },
         savedPlaceIds: ['missing-place'],
       }),
     );
@@ -307,7 +307,7 @@ describe('generateItinerary', () => {
 
     expect(result.itinerary.warnings).toContainEqual({
       code: 'unmatched-interests',
-      categories: ['food'],
+      categories: ['adventure'],
     });
     expect(result.itinerary.warnings).toContainEqual({
       code: 'saved-places-missing',

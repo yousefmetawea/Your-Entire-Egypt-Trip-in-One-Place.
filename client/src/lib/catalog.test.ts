@@ -13,7 +13,7 @@ import {
 
 describe('catalog helpers', () => {
   it('exposes every supported filter value', () => {
-    expect(PLACE_CATEGORIES).toEqual(['history', 'culture', 'adventure', 'food']);
+    expect(PLACE_CATEGORIES).toEqual(['history', 'culture', 'adventure']);
     expect(CAIRO_AREAS).toHaveLength(6);
     expect(DURATION_FILTERS).toEqual(['under-2h', '2-4h', 'over-4h']);
   });

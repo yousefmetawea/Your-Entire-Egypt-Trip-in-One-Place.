@@ -690,12 +690,6 @@ function InterestsStep({
         <p className="type-label tracking-[0.15em] text-[#2F5A3A]">
           {t('planner.interests.selectedCount', { count: values.interests.length })}
         </p>
-        <p className="type-small text-[#34443a]">
-          <span className="me-2 inline-block rounded-full border border-[#9aa68b] px-3 py-1 text-[#34443a]/80">
-            {t('catalog.categories.food')}
-          </span>
-          {t('planner.interests.foodUnavailable')}
-        </p>
       </div>
 
       <FieldError id="planner-interests-error" message={error} />

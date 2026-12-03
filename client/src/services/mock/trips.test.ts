@@ -45,7 +45,7 @@ describe('mock trip service', () => {
       preferences,
     });
 
-    interests.push('food');
+    interests.push('adventure');
     preferences.transportType = 'any';
 
     const reloaded = await services.trips.getById(trip.id);
@@ -387,12 +387,12 @@ describe('mock trip service', () => {
       expect(excluded.trip.savedPlaceIds).toEqual([]);
     });
 
-    it('rejects generation when no places match and leaves data unchanged', async () => {
+    it('rejects generation with an unsupported interest and leaves data unchanged', async () => {
       const services = createServices();
 
       await expect(
         services.trips.createPlannedTrip({
-          answers: { ...answers, interests: ['food'] },
+          answers: { ...answers, interests: ['unknown' as never] },
         }),
       ).rejects.toMatchObject({ code: 'VALIDATION' });
       await expect(services.trips.listMine()).resolves.toEqual([]);

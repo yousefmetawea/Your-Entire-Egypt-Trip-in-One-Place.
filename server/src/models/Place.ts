@@ -28,7 +28,7 @@ export interface IPlace extends Document {
   slug: string;
   name: { en: string; ar?: string };
   area: PlaceArea;
-  category: 'history' | 'culture' | 'adventure' | 'food';
+  category: 'history' | 'culture' | 'adventure';
   description: { en: string; ar?: string } | null;
   history: { en: string; ar?: string } | null;
   images: Array<{
@@ -99,7 +99,7 @@ const placeSchema = new Schema<IPlace>(
     },
     category: {
       type: String,
-      enum: ['history', 'culture', 'adventure', 'food'],
+      enum: ['history', 'culture', 'adventure'],
       required: true,
       index: true,
     },

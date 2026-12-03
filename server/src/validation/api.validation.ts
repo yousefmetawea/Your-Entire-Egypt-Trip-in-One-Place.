@@ -19,7 +19,7 @@ export const areaEnum = z.enum([
 export const placeQuerySchema = z.object({
   search: z.string().optional(),
   area: areaEnum.optional(),
-  category: z.enum(['history', 'culture', 'adventure', 'food']).optional(),
+  category: z.enum(['history', 'culture', 'adventure']).optional(),
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(100).default(50),
 });
@@ -77,7 +77,7 @@ export const createTripSchema = z.object({
   travelers: z.number().int().min(1).max(12),
   budget: moneySchema.nullable().optional(),
   budgetTier: z.enum(['essential', 'balanced', 'signature']).nullable().optional(),
-  interests: z.array(z.enum(['history', 'culture', 'adventure', 'food'])).optional(),
+  interests: z.array(z.enum(['history', 'culture', 'adventure'])).optional(),
   preferences: z
     .object({
       accommodationType: z.enum(['hotel', 'hostel', 'any']).optional(),
@@ -92,7 +92,7 @@ export const updateTripSchema = z.object({
   travelers: z.number().int().min(1).max(12).optional(),
   budget: moneySchema.nullable().optional(),
   budgetTier: z.enum(['essential', 'balanced', 'signature']).nullable().optional(),
-  interests: z.array(z.enum(['history', 'culture', 'adventure', 'food'])).optional(),
+  interests: z.array(z.enum(['history', 'culture', 'adventure'])).optional(),
   preferences: z
     .object({
       accommodationType: z.enum(['hotel', 'hostel', 'any']).optional(),

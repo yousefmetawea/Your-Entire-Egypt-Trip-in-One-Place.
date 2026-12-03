@@ -20,7 +20,7 @@ export const AI_AREAS = [
 ] as const;
 export type AiArea = (typeof AI_AREAS)[number];
 
-export const AI_CATEGORIES = ['history', 'culture', 'adventure', 'food'] as const;
+export const AI_CATEGORIES = ['history', 'culture', 'adventure'] as const;
 export type AiCategory = (typeof AI_CATEGORIES)[number];
 
 export const AI_BUDGETS = ['essential', 'balanced', 'signature'] as const;

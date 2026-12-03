@@ -35,7 +35,7 @@ export interface ITrip extends Document {
   travelers: number;
   budget: { amount: number; currency: 'USD' | 'EGP' } | null;
   budgetTier?: BudgetTier | null;
-  interests: Array<'history' | 'culture' | 'adventure' | 'food'>;
+  interests: Array<'history' | 'culture' | 'adventure'>;
   preferences: {
     accommodationType?: 'hotel' | 'hostel' | 'any';
     transportType?: 'transfer' | 'private-car' | 'bus' | 'metro' | 'any';
@@ -98,7 +98,7 @@ const tripSchema = new Schema<ITrip>(
     },
     interests: {
       type: [String],
-      enum: ['history', 'culture', 'adventure', 'food'],
+      enum: ['history', 'culture', 'adventure'],
       default: [],
     },
     preferences: {

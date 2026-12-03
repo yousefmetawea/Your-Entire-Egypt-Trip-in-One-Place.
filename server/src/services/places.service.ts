@@ -4,7 +4,7 @@ import { ApiError } from '../errors/ApiError.js';
 export interface PlaceFilterQuery {
   search?: string;
   area?: PlaceArea;
-  category?: 'history' | 'culture' | 'adventure' | 'food';
+  category?: 'history' | 'culture' | 'adventure';
   page?: number;
   limit?: number;
 }

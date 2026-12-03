@@ -3,7 +3,7 @@ import type { PlaceCategory } from '../../types';
 import { cn } from '../../lib/cn';
 import { PLACE_CATEGORIES, getCategoryLabelKey } from '../../lib/catalog';
 import { Chip } from '../ui/Chip';
-import { CompassIcon, LandmarkIcon, PaletteIcon, UtensilsIcon } from '../ui/icons';
+import { CompassIcon, LandmarkIcon, PaletteIcon } from '../ui/icons';
 
 export type CategoryChipValue = PlaceCategory | 'all';
 
@@ -17,7 +17,6 @@ const categoryIcons: Record<PlaceCategory, typeof LandmarkIcon> = {
   history: LandmarkIcon,
   culture: PaletteIcon,
   adventure: CompassIcon,
-  food: UtensilsIcon,
 };
 
 export function CategoryChips({ value, onChange, className }: CategoryChipsProps) {

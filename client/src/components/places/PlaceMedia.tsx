@@ -16,7 +16,6 @@ const categoryTones: Record<PlaceCategory, string> = {
   history: 'from-primary-container via-secondary to-sand',
   culture: 'from-primary-container via-tertiary-container to-secondary-fixed',
   adventure: 'from-primary-container via-secondary to-sand',
-  food: 'from-primary-container via-tertiary-container to-secondary-fixed',
 };
 
 export function PlaceMedia({

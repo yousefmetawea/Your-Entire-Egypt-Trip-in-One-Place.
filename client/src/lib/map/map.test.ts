@@ -166,7 +166,6 @@ describe('Map pure logic test suite', () => {
     expect(getCategoryGlyph('history')).toBe('H');
     expect(getCategoryGlyph('culture')).toBe('C');
     expect(getCategoryGlyph('adventure')).toBe('A');
-    expect(getCategoryGlyph('food')).toBe('F');
   });
 
   it('defaults to OpenStreetMap standard tile provider and supports env overrides', () => {

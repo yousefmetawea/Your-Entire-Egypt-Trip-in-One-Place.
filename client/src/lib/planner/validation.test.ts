@@ -100,8 +100,8 @@ describe('planner validation', () => {
     });
   });
 
-  it('rejects interests that are not selectable yet', () => {
-    expect(validatePlannerAnswers(validValues({ interests: ['food'] }))).toMatchObject({
+  it('rejects interests that are not selectable', () => {
+    expect(validatePlannerAnswers(validValues({ interests: ['unknown' as never] }))).toMatchObject({
       ok: false,
       errors: { interests: 'preference-invalid' },
     });

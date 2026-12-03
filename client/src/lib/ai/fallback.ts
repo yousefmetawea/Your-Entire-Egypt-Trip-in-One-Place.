@@ -22,7 +22,7 @@ export function buildFallbackPlan(places: readonly Place[], request: PlanRequest
   const pool = preferred.length >= request.days ? preferred : places;
   const interests: PlaceCategory[] = request.interests.length
     ? request.interests
-    : ['history', 'culture', 'adventure', 'food'];
+    : ['history', 'culture', 'adventure'];
 
   const result = generateItinerary({
     tripId: 'ai-fallback',

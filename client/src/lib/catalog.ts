@@ -4,7 +4,6 @@ export const PLACE_CATEGORIES = [
   'history',
   'culture',
   'adventure',
-  'food',
 ] as const satisfies readonly PlaceCategory[];
 
 export const CAIRO_AREAS = [

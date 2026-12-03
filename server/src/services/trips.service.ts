@@ -10,7 +10,7 @@ export interface CreateTripDto {
   travelers: number;
   budget?: { amount: number; currency: 'USD' | 'EGP' } | null;
   budgetTier?: 'essential' | 'balanced' | 'signature' | null;
-  interests?: Array<'history' | 'culture' | 'adventure' | 'food'>;
+  interests?: Array<'history' | 'culture' | 'adventure'>;
   preferences?: {
     accommodationType?: 'hotel' | 'hostel' | 'any';
     transportType?: 'transfer' | 'private-car' | 'bus' | 'metro' | 'any';
@@ -23,7 +23,7 @@ export interface UpdateTripDto {
   travelers?: number;
   budget?: { amount: number; currency: 'USD' | 'EGP' } | null;
   budgetTier?: 'essential' | 'balanced' | 'signature' | null;
-  interests?: Array<'history' | 'culture' | 'adventure' | 'food'>;
+  interests?: Array<'history' | 'culture' | 'adventure'>;
   preferences?: {
     accommodationType?: 'hotel' | 'hostel' | 'any';
     transportType?: 'transfer' | 'private-car' | 'bus' | 'metro' | 'any';

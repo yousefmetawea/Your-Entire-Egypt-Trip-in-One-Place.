@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } fr
 import type { Place } from '../../types';
 import { cn } from '../../lib/cn';
 import { getAreaLabelKey, getCategoryLabelKey } from '../../lib/catalog';
+import { getPlaceImageSources } from '../../lib/placeImages';
 import { SplitText } from '../motion/SplitText';
 import { PlaceMedia } from '../places/PlaceMedia';
 import { ArrowRightIcon } from '../ui/icons';
@@ -17,6 +18,42 @@ export interface DiscoverHeroProps {
 
 const CYCLE_MS = 6000;
 
+/**
+ * Full-bleed photo behind the hero. Every featured photo is mounted once (so the browser loads
+ * them up front and a switch never waits on the network) and only opacity changes, which keeps
+ * the switch smooth, off the layout path, and free of layout shift.
+ */
+function HeroBackdrop({ featured, activeId, reduce }: { featured: Place[]; activeId?: string; reduce: boolean }) {
+  return (
+    <div aria-hidden="true" data-testid="discover-backdrop" className="pointer-events-none absolute inset-0 -z-20 overflow-hidden">
+      {featured.map((place) => {
+        const { primary, fallback } = getPlaceImageSources(place, place.images[0]?.src);
+        const src = primary || fallback;
+        if (!src) return null;
+        const isActive = place.id === activeId;
+        return (
+          <img
+            key={place.id}
+            src={src}
+            alt=""
+            decoding="async"
+            loading="eager"
+            fetchPriority={isActive ? 'high' : 'low'}
+            data-active={isActive ? 'true' : 'false'}
+            className={cn(
+              'absolute inset-0 size-full scale-105 object-cover will-change-[opacity]',
+              reduce ? '' : 'transition-opacity duration-[1100ms] ease-in-out',
+              isActive ? 'opacity-100' : 'opacity-0',
+            )}
+          />
+        );
+      })}
+      <div className="absolute inset-0 bg-(--yt-forest)/72" />
+      <div className="absolute inset-0 bg-linear-to-b from-(--yt-forest)/40 via-transparent to-(--yt-forest)" />
+    </div>
+  );
+}
+
 function placeName(place: Place, isAr: boolean): string {
   return isAr && place.name.ar ? place.name.ar : place.name.en;
 }
@@ -28,20 +65,20 @@ export function DiscoverHero({ totalCount, featured }: DiscoverHeroProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [pinned, setPinned] = useState(false);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start start', 'end start'],
   });
-  const ghostX = useTransform(scrollYProgress, [0, 1], ['0%', '-8%']);
   const photoY = useTransform(scrollYProgress, [0, 1], ['0%', '6%']);
 
   const count = featured.length;
   useEffect(() => {
-    if (reduce || paused || count < 2) return undefined;
+    if (reduce || paused || pinned || count < 2) return undefined;
     const id = window.setInterval(() => setActive((i) => (i + 1) % count), CYCLE_MS);
     return () => window.clearInterval(id);
-  }, [reduce, paused, count]);
+  }, [reduce, paused, pinned, count]);
 
   const current = featured[Math.min(active, Math.max(count - 1, 0))];
 
@@ -50,15 +87,7 @@ export function DiscoverHero({ totalCount, featured }: DiscoverHeroProps) {
       ref={sectionRef}
       className="relative isolate overflow-hidden bg-(--yt-forest) pt-28 pb-24 text-(--yt-on-dark) md:pt-32 md:pb-28"
     >
-      {/* Oversized decorative type */}
-      <motion.div
-        aria-hidden="true"
-        dir="ltr"
-        style={reduce ? undefined : { x: ghostX }}
-        className="pointer-events-none absolute inset-x-0 top-24 -z-10 select-none whitespace-nowrap text-center font-display text-[26vw] leading-none font-semibold tracking-tighter text-(--yt-on-dark) opacity-[0.045] md:top-20"
-      >
-        YOURTRIP
-      </motion.div>
+      <HeroBackdrop featured={featured} activeId={current?.id} reduce={Boolean(reduce)} />
 
       <div className="mx-auto w-full max-w-page px-gutter-sm md:px-margin-md lg:px-margin-lg">
         <div className="grid items-end gap-10 lg:grid-cols-12 lg:gap-12">
@@ -163,14 +192,19 @@ export function DiscoverHero({ totalCount, featured }: DiscoverHeroProps) {
                 const isActive = index === active;
                 return (
                   <li key={place.id} className="w-[62%] shrink-0 snap-start sm:w-[40%] md:w-auto">
-                    <Link
-                      to={`/places/${place.slug}`}
+                    <button
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() => {
+                        setActive(index);
+                        setPinned(true);
+                      }}
                       onPointerEnter={(event) => {
                         if (event.pointerType === 'mouse') setActive(index);
                       }}
                       onFocus={() => setActive(index)}
                       className={cn(
-                        'group/strip block overflow-hidden rounded-2xl border bg-(--yt-green)/40 transition-transform duration-300 hover:-translate-y-1',
+                        'group/strip block w-full overflow-hidden rounded-2xl border bg-(--yt-green)/40 text-start transition-transform duration-300 hover:-translate-y-1',
                         isActive ? 'border-(--yt-lime)' : 'border-white/10',
                       )}
                     >
@@ -195,7 +229,7 @@ export function DiscoverHero({ totalCount, featured }: DiscoverHeroProps) {
                           )}
                         />
                       </span>
-                    </Link>
+                    </button>
                   </li>
                 );
               })}

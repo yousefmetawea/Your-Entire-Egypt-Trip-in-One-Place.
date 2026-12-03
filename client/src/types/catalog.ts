@@ -26,7 +26,7 @@ export type CairoArea =
 
 export type EgyptArea = CairoArea;
 
-export type PlaceCategory = 'history' | 'culture' | 'adventure' | 'food';
+export type PlaceCategory = 'history' | 'culture' | 'adventure';
 
 export type PlacePlaceholderField =
   | 'description'

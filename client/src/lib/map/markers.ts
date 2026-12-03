@@ -16,7 +16,7 @@ export interface MappedStop {
 
 /**
  * Returns a 1-character glyph / initial badge for each place category.
- * History: 'H', Culture: 'C', Adventure: 'A', Food: 'F', default: '•'.
+ * History: 'H', Culture: 'C', Adventure: 'A', default: '•'.
  */
 export function getCategoryGlyph(category: PlaceCategory): string {
   switch (category) {
@@ -26,8 +26,6 @@ export function getCategoryGlyph(category: PlaceCategory): string {
       return 'C';
     case 'adventure':
       return 'A';
-    case 'food':
-      return 'F';
     default:
       return '•';
   }
