@@ -13,7 +13,6 @@ export interface AccommodationCardProps {
   featured?: boolean;
   index?: number;
   onSetAsStay?: () => void;
-  onOpenExternalModal?: (url: string) => void;
   onHover?: (id: string | null) => void;
   onFocusCard?: (id: string) => void;
 }
@@ -87,7 +86,6 @@ export function AccommodationCard({
   featured = false,
   index = 0,
   onSetAsStay,
-  onOpenExternalModal,
   onHover,
   onFocusCard,
 }: AccommodationCardProps) {
@@ -195,31 +193,6 @@ export function AccommodationCard({
             <span className="flex size-9 items-center justify-center rounded-full bg-[#B6CE67] text-sm font-bold text-[#101C15]">
               ✓
             </span>
-          ) : null}
-          {accommodation.externalUrl && onOpenExternalModal ? (
-            <button
-              type="button"
-              aria-label={isAr ? 'عرض عند المزوّد' : 'View on provider'}
-              title={isAr ? 'عرض عند المزوّد' : 'View on provider'}
-              onClick={(e) => {
-                e.stopPropagation();
-                onOpenExternalModal(accommodation.externalUrl!);
-              }}
-              className="flex size-9 items-center justify-center rounded-full border border-white/25 bg-black/30 text-white/85 backdrop-blur-md transition-all duration-300 hover:scale-105 hover:bg-white hover:text-[#101C15] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                className="size-4 rtl:-scale-x-100"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M7 17L17 7M9 7h8v8" />
-              </svg>
-            </button>
           ) : null}
         </div>
       </div>

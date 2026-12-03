@@ -1,6 +1,12 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { AirportTransferDetails, BookingContact, BookingRequest, Trip } from '../../types';
+import type {
+  AirportTransferDetails,
+  BookingContact,
+  BookingRequest,
+  TransportOption,
+  Trip,
+} from '../../types';
 import { useAuth } from '../../context/useAuth';
 import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
@@ -11,6 +17,8 @@ export interface TransferRequestModalProps {
   onClose: () => void;
   onSubmit: (details: AirportTransferDetails, contact: BookingContact) => Promise<BookingRequest>;
   trip: Trip | null;
+  /** The transport option the traveller is requesting. */
+  option: TransportOption | null;
   defaultPickup?: string;
 }
 
@@ -19,9 +27,13 @@ export function TransferRequestModal({
   onClose,
   onSubmit,
   trip,
+  option,
   defaultPickup = 'Cairo International Airport',
 }: TransferRequestModalProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isAr = i18n.language === 'ar';
+  const isTransfer = !option || option.type === 'transfer';
+  const serviceName = option ? (isAr && option.name.ar ? option.name.ar : option.name.en) : '';
   const { user } = useAuth();
 
   const [direction, setDirection] = useState<'from-airport' | 'to-airport'>('from-airport');
@@ -29,7 +41,8 @@ export function TransferRequestModal({
   const [time, setTime] = useState('12:00');
   const [passengers, setPassengers] = useState(trip?.travelers || 2);
   const [flightNumber, setFlightNumber] = useState('');
-  const [location, setLocation] = useState(defaultPickup);
+  const [location, setLocation] = useState(isTransfer ? defaultPickup : '');
+  const [destination, setDestination] = useState('');
   const [notes, setNotes] = useState('');
   const [contactName, setContactName] = useState(user?.name ?? '');
   const [contactPhone, setContactPhone] = useState('');
@@ -41,7 +54,7 @@ export function TransferRequestModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!date || !time) {
-      setError('Please provide date and time for the transfer.');
+      setError(t('stayTransport.requestModal.errDateTime'));
       return;
     }
 
@@ -57,13 +70,27 @@ export function TransferRequestModal({
     setLoading(true);
     setError(null);
 
+    if (!location.trim() || (!isTransfer && !destination.trim())) {
+      setError(t('stayTransport.requestModal.errLocation'));
+      return;
+    }
+
     const details: AirportTransferDetails = {
-      pickupLocation: direction === 'from-airport' ? 'Cairo International Airport' : location,
-      dropoffLocation: direction === 'from-airport' ? location : 'Cairo International Airport',
+      pickupLocation: isTransfer
+        ? direction === 'from-airport'
+          ? 'Cairo International Airport'
+          : location.trim()
+        : location.trim(),
+      dropoffLocation: isTransfer
+        ? direction === 'from-airport'
+          ? location.trim()
+          : 'Cairo International Airport'
+        : destination.trim(),
       date,
       time,
       passengers: Number(passengers),
-      ...(flightNumber ? { flightNumber } : {}),
+      ...(isTransfer && flightNumber ? { flightNumber } : {}),
+      ...(option ? { transportOptionId: option.id, serviceName: option.name.en } : {}),
       ...(notes ? { notes } : {}),
     };
 
@@ -75,7 +102,7 @@ export function TransferRequestModal({
       });
       setSubmitted(created);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to submit transfer request.');
+      setError(err instanceof Error ? err.message : t('stayTransport.requestModal.errSubmit'));
     } finally {
       setLoading(false);
     }
@@ -85,14 +112,11 @@ export function TransferRequestModal({
     <Modal
       open={open}
       onClose={onClose}
-      title={t('stayTransport.requestModal.title', 'Request Airport Chauffeur Transfer')}
+      title={t('stayTransport.requestModal.title', { name: serviceName })}
       description={
         submitted
           ? undefined
-          : t(
-              'stayTransport.requestModal.desc',
-              'Enter your flight and transfer details. This creates a pending request.',
-            )
+          : t(isTransfer ? 'stayTransport.requestModal.desc' : 'stayTransport.requestModal.descGeneral')
       }
       closeLabel={t('common.close', 'Close')}
       size="md"
@@ -129,8 +153,9 @@ export function TransferRequestModal({
       ) : (
         <form onSubmit={handleSubmit} className="flex flex-col gap-space-md pt-space-xs">
           {/* Direction Switch */}
+          {isTransfer ? (
           <div className="flex flex-col gap-space-xs">
-            <label className="type-label-sm font-semibold text-primary">Transfer Direction</label>
+            <label className="type-label-sm font-semibold text-primary">{t('stayTransport.requestModal.direction')}</label>
             <div className="grid grid-cols-2 gap-space-xs">
               <button
                 type="button"
@@ -144,7 +169,7 @@ export function TransferRequestModal({
                   setLocation(defaultPickup);
                 }}
               >
-                From Airport to Stay
+                {t('stayTransport.requestModal.fromAirport')}
               </button>
               <button
                 type="button"
@@ -158,16 +183,17 @@ export function TransferRequestModal({
                   setLocation(defaultPickup);
                 }}
               >
-                From Stay to Airport
+                {t('stayTransport.requestModal.toAirport')}
               </button>
             </div>
           </div>
+          ) : null}
 
           {/* Date & Time */}
           <div className="grid grid-cols-2 gap-space-sm">
             <Input
               id="transfer-date"
-              label="Date"
+              label={t('stayTransport.requestModal.date')}
               type="date"
               required
               value={date}
@@ -175,7 +201,7 @@ export function TransferRequestModal({
             />
             <Input
               id="transfer-time"
-              label="Time"
+              label={t('stayTransport.requestModal.time')}
               type="time"
               required
               value={time}
@@ -187,7 +213,7 @@ export function TransferRequestModal({
           <div className="grid grid-cols-2 gap-space-sm">
             <Input
               id="transfer-passengers"
-              label="Passengers"
+              label={t('stayTransport.requestModal.passengers')}
               type="number"
               min={1}
               max={8}
@@ -195,30 +221,52 @@ export function TransferRequestModal({
               value={passengers}
               onChange={(e) => setPassengers(Number(e.target.value))}
             />
+            {isTransfer ? (
             <Input
               id="transfer-flight"
-              label="Flight No. (Optional)"
-              placeholder="e.g. MS 777"
+              label={t('stayTransport.requestModal.flight')}
+              placeholder={t('stayTransport.requestModal.flightPlaceholder')}
               value={flightNumber}
               onChange={(e) => setFlightNumber(e.target.value)}
             />
+            ) : null}
           </div>
 
-          {/* Stay Location */}
+          {/* Stay / pickup location */}
           <Input
             id="transfer-location"
-            label={direction === 'from-airport' ? 'Drop-off Accommodation' : 'Pickup Accommodation'}
+            label={
+              isTransfer
+                ? direction === 'from-airport'
+                  ? t('stayTransport.requestModal.dropoffStay')
+                  : t('stayTransport.requestModal.pickupStay')
+                : t('stayTransport.requestModal.pickup')
+            }
             required
-            placeholder="Accommodation name or address"
+            placeholder={t(
+              isTransfer
+                ? 'stayTransport.requestModal.stayPlaceholder'
+                : 'stayTransport.requestModal.pickupPlaceholder',
+            )}
             value={location}
             onChange={(e) => setLocation(e.target.value)}
           />
+          {!isTransfer ? (
+            <Input
+              id="transfer-destination"
+              label={t('stayTransport.requestModal.destination')}
+              required
+              placeholder={t('stayTransport.requestModal.destinationPlaceholder')}
+              value={destination}
+              onChange={(e) => setDestination(e.target.value)}
+            />
+          ) : null}
 
           {/* Notes */}
           <Input
             id="transfer-notes"
-            label="Notes / Special Instructions (Optional)"
-            placeholder="e.g. Extra luggage or child booster seat"
+            label={t('stayTransport.requestModal.notes')}
+            placeholder={t('stayTransport.requestModal.notesPlaceholder')}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
           />
@@ -273,10 +321,10 @@ export function TransferRequestModal({
 
           <div className="flex justify-end gap-space-xs pt-space-xs">
             <Button variant="secondary" size="md" type="button" onClick={onClose}>
-              Cancel
+              {t('stayTransport.requestModal.cancel')}
             </Button>
             <Button variant="primary" size="md" type="submit" disabled={loading}>
-              {loading ? 'Submitting…' : 'Send request'}
+              {loading ? t('stayTransport.requestModal.submitting') : t('stayTransport.requestModal.submit')}
             </Button>
           </div>
         </form>

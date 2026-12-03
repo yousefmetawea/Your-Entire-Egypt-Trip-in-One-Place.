@@ -13,8 +13,6 @@ export interface ITransportOption extends Document {
     priceUpdatedAt: string;
   } | null;
   notes: { en: string; ar?: string } | null;
-  bookable: 'internal' | 'external';
-  externalUrl: string | null;
   isDemo: boolean;
   placeholders: string[];
 }
@@ -32,8 +30,6 @@ const transportOptionSchema = new Schema<ITransportOption>(
     description: { type: localizedTextSchema, default: null },
     estimatedPrice: { type: priceQuoteSchema, default: null },
     notes: { type: localizedTextSchema, default: null },
-    bookable: { type: String, enum: ['internal', 'external'], required: true },
-    externalUrl: { type: String, default: null },
     isDemo: { type: Boolean, default: true },
     placeholders: { type: [String], default: [] },
   },

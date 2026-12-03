@@ -22,6 +22,7 @@ import { TransportCard } from '../components/stay-transport/TransportCard';
 import { TransferRequestModal } from '../components/stay-transport/TransferRequestModal';
 import { RouteMap } from '../components/stay-transport/RouteMap';
 import { MyRequestsList } from '../components/stay-transport/MyRequestsList';
+import type { TransportOption } from '../types';
 
 function SectionHead({
   eyebrow,
@@ -73,8 +74,7 @@ export default function StayTransportPage() {
   } = useStayTransport();
 
   // Modals state
-  const [transferModalOpen, setTransferModalOpen] = useState(false);
-  const [externalUrlNotice, setExternalUrlNotice] = useState<string | null>(null);
+  const [requestedOption, setRequestedOption] = useState<TransportOption | null>(null);
   const [noTripStayId, setNoTripStayId] = useState<string | null>(null);
 
   const selectedAccommodationId = currentTrip?.accommodationId || null;
@@ -238,7 +238,6 @@ export default function StayTransportPage() {
                           isSelected={selectedAccommodationId === acc.id}
                           isFlashing={flashId === acc.id}
                           onSetAsStay={() => handleSetStay(acc.id)}
-                          onOpenExternalModal={(url) => setExternalUrlNotice(url)}
                           onHover={setHoveredId}
                           onFocusCard={handleCardFocus}
                         />
@@ -281,15 +280,18 @@ export default function StayTransportPage() {
                     <TiltCard intensity={4} className="h-full">
                       <TransportCard
                         option={opt}
-                        onRequestTransfer={() => setTransferModalOpen(true)}
-                        onOpenExternalModal={(url) => setExternalUrlNotice(url)}
+                        onRequestTransfer={setRequestedOption}
                       />
                     </TiltCard>
                   </Reveal>
                 ))}
               </div>
               <RouteMap stayLocation={stayLocation} />
-              <MyRequestsList requests={requests} onCancelRequest={cancelRequest} />
+              <MyRequestsList
+                requests={requests}
+                onCancelRequest={cancelRequest}
+                transports={transports}
+              />
             </div>
           )}
         </Container>
@@ -315,43 +317,17 @@ export default function StayTransportPage() {
         </Container>
       </section>
 
-      {/* Airport Transfer Request Modal */}
-      <TransferRequestModal
-        open={transferModalOpen}
-        onClose={() => setTransferModalOpen(false)}
-        onSubmit={requestTransfer}
-        trip={currentTrip}
-      />
-
-      {/* External Link Notice Modal */}
-      <Modal
-        open={externalUrlNotice !== null}
-        onClose={() => setExternalUrlNotice(null)}
-        title="External Provider Booking"
-        description="You are following an external link. This link leads to an example URL."
-        closeLabel="Cancel"
-        size="sm"
-        footer={
-          <div className="flex justify-end gap-space-xs">
-            <Button variant="secondary" size="sm" onClick={() => setExternalUrlNotice(null)}>
-              Cancel
-            </Button>
-            <a
-              href={externalUrlNotice || '#'}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center rounded-full bg-primary px-space-md py-space-xs type-button text-on-primary"
-              onClick={() => setExternalUrlNotice(null)}
-            >
-              Proceed to provider ↗
-            </a>
-          </div>
-        }
-      >
-        <p className="type-small text-on-surface-variant">
-          URL: <code className="bg-surface-container px-1 py-0.5 rounded">{externalUrlNotice}</code>
-        </p>
-      </Modal>
+      {/* Transport request modal: remounted per option so each request starts clean */}
+      {requestedOption ? (
+        <TransferRequestModal
+          key={requestedOption.id}
+          open
+          onClose={() => setRequestedOption(null)}
+          onSubmit={requestTransfer}
+          trip={currentTrip}
+          option={requestedOption}
+        />
+      ) : null}
 
       {/* No Trip Dialog for Set as Stay */}
       <Modal

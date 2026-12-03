@@ -16,7 +16,6 @@ describe('Demo Catalogs (Accommodation & Transport) verification tests', () => {
     for (const acc of seedAccommodation) {
       expect(acc.isDemo).toBe(true);
       expect(['hotel', 'hostel']).toContain(acc.type);
-      expect(acc.externalUrl?.startsWith('https://example.com/')).toBe(true);
       expect(acc.images.length).toBeGreaterThan(0);
 
       if (acc.location) {
@@ -50,11 +49,10 @@ describe('Demo Catalogs (Accommodation & Transport) verification tests', () => {
     for (const opt of seedTransport) {
       expect(opt.isDemo).toBe(true);
       expect(['transfer', 'private-car', 'bus', 'metro']).toContain(opt.type);
-      expect(['internal', 'external']).toContain(opt.bookable);
-
-      if (opt.externalUrl) {
-        expect(opt.externalUrl.startsWith('https://example.com/')).toBe(true);
-      }
+      expect(opt.name.ar).toBeTruthy();
+      expect(opt.description?.ar).toBeTruthy();
+      expect(opt).not.toHaveProperty('externalUrl');
+      expect(opt).not.toHaveProperty('bookable');
 
       if (opt.estimatedPrice) {
         expect(['EGP', 'USD']).toContain(opt.estimatedPrice.currency);

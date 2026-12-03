@@ -17,6 +17,8 @@ export interface IAirportTransferDetails {
   time: string;
   passengers: number;
   flightNumber?: string;
+  transportOptionId?: string;
+  serviceName?: string;
   notes?: string;
 }
 

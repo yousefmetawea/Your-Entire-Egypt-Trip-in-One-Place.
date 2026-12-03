@@ -120,6 +120,8 @@ const airportTransferDetailsSchema = z.object({
   time: z.string().min(1, 'Time is required'),
   passengers: z.number().int().min(1).max(20),
   flightNumber: z.string().trim().optional(),
+  transportOptionId: z.string().trim().max(80).optional(),
+  serviceName: z.string().trim().max(120).optional(),
   notes: z.string().trim().optional(),
 });
 

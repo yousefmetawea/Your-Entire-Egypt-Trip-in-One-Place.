@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { BookingRequest } from '../../types';
+import type { AirportTransferDetails, BookingRequest, TransportOption } from '../../types';
 import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { RequestStatusChip } from './RequestStatusChip';
@@ -10,10 +10,18 @@ import { ChevronDownIcon, ChevronUpIcon } from '../ui/icons';
 export interface MyRequestsListProps {
   requests: BookingRequest[];
   onCancelRequest: (id: string) => Promise<void>;
+  /** Used to show each request's service name in the current language. */
+  transports?: readonly TransportOption[];
 }
 
-export function MyRequestsList({ requests, onCancelRequest }: MyRequestsListProps) {
-  const { t } = useTranslation();
+export function MyRequestsList({ requests, onCancelRequest, transports }: MyRequestsListProps) {
+  const { t, i18n } = useTranslation();
+  const isAr = i18n.language === 'ar';
+  const serviceLabel = (details: AirportTransferDetails): string | undefined => {
+    const match = transports?.find((o) => o.id === details.transportOptionId);
+    if (match) return isAr && match.name.ar ? match.name.ar : match.name.en;
+    return details.serviceName;
+  };
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
 
@@ -69,7 +77,8 @@ export function MyRequestsList({ requests, onCancelRequest }: MyRequestsListProp
                   <RequestStatusChip status={req.status} size="sm" />
                   <span className="type-title-sm font-semibold text-primary">
                     {req.kind === 'airport-transfer'
-                      ? t('stayTransport.requestsList.transfer', 'Airport Chauffeur Transfer')
+                      ? serviceLabel(req.details) ??
+                        t('stayTransport.requestsList.transfer', 'Airport Chauffeur Transfer')
                       : t('stayTransport.requestsList.tour', 'Guided Tour')}
                   </span>
                 </div>

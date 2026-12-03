@@ -69,7 +69,7 @@ export type AccommodationId = string;
 export type AccommodationType = 'hotel' | 'hostel';
 
 export type AccommodationPlaceholderField =
-  'priceRange' | 'amenities' | 'location' | 'images' | 'externalUrl';
+  'priceRange' | 'amenities' | 'location' | 'images';
 
 export interface Accommodation {
   id: AccommodationId;
@@ -79,7 +79,6 @@ export interface Accommodation {
   amenities: string[];
   location: GeoPoint | null;
   images: ImageAsset[];
-  externalUrl: string | null;
   isDemo: boolean;
   placeholders: AccommodationPlaceholderField[];
 }
@@ -88,9 +87,7 @@ export type TransportOptionId = string;
 
 export type TransportType = 'transfer' | 'private-car' | 'bus' | 'metro';
 
-export type BookingChannel = 'internal' | 'external';
-
-export type TransportPlaceholderField = 'description' | 'estimatedPrice' | 'notes' | 'externalUrl';
+export type TransportPlaceholderField = 'description' | 'estimatedPrice' | 'notes';
 
 export interface TransportOption {
   id: TransportOptionId;
@@ -99,8 +96,6 @@ export interface TransportOption {
   description: LocalizedText | null;
   estimatedPrice: PriceQuote | null;
   notes: LocalizedText | null;
-  bookable: BookingChannel;
-  externalUrl: string | null;
   isDemo: boolean;
   placeholders: TransportPlaceholderField[];
 }

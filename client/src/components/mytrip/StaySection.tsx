@@ -176,24 +176,6 @@ export function StaySection({
                   </ul>
                 ) : null}
               </div>
-              <div className="mt-10 border-t border-white/15 pt-6">
-                <p className="text-sm text-(--yt-on-dark-2)">{t('myTrip.stay.statusNote')}</p>
-                {accommodation.externalUrl ? (
-                  <a
-                    href={accommodation.externalUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-4 inline-flex h-12 items-center gap-2 rounded-full bg-(--yt-lime) px-7 text-sm font-semibold text-(--yt-green) transition-transform hover:-translate-y-0.5"
-                  >
-                    {t('myTrip.stay.provider')}
-                    <ArrowRightIcon className="size-4 rtl:rotate-180" />
-                  </a>
-                ) : (
-                  <p className="mt-4 text-sm italic text-(--yt-on-dark-2)">
-                    {t('myTrip.stay.noLink')}
-                  </p>
-                )}
-              </div>
             </div>
           </motion.article>
         )}

@@ -19,7 +19,7 @@ const pill =
 function describe(req: BookingRequest) {
   if (req.kind === 'airport-transfer') {
     return {
-      route: `${req.details.pickupLocation} → ${req.details.dropoffLocation}`,
+      route: `${req.details.serviceName ? `${req.details.serviceName}: ` : ''}${req.details.pickupLocation} → ${req.details.dropoffLocation}`,
       people: req.details.passengers,
       extra: [req.details.flightNumber, req.details.notes].filter(Boolean).join(' · '),
     };

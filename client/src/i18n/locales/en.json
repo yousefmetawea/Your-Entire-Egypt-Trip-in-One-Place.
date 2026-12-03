@@ -864,22 +864,48 @@
       "type": "Type:",
       "amenity": "Amenity:"
     },
-    "accommodation": {
-      "externalBadge": "External booking"
-    },
     "transport": {
       "managedBadge": "Managed Request",
-      "externalBadge": "External booking",
       "requestCta": "Request Transfer",
-      "viewProviderCta": "View on provider ↗"
+      "types": {
+        "transfer": "Transfer",
+        "private-car": "Private car",
+        "bus": "Bus",
+        "metro": "Metro"
+      },
+      "requestGeneralCta": "Send a request"
     },
     "requests": {
       "heading": "Your Transfer Requests",
       "cancel": "Cancel request"
     },
     "requestModal": {
-      "title": "Request Airport Chauffeur Transfer",
-      "desc": "Enter your flight and transfer details. We review each request and contact you to confirm."
+      "title": "Request: {{name}}",
+      "desc": "Enter your flight and transfer details. We review each request and contact you to confirm.",
+      "descGeneral": "Enter your trip details. We review each request and contact you to confirm.",
+      "direction": "Transfer direction",
+      "fromAirport": "From airport to stay",
+      "toAirport": "From stay to airport",
+      "date": "Date",
+      "time": "Time",
+      "passengers": "Passengers",
+      "flight": "Flight no. (optional)",
+      "flightPlaceholder": "e.g. MS 777",
+      "dropoffStay": "Drop-off accommodation",
+      "pickupStay": "Pickup accommodation",
+      "stayPlaceholder": "Accommodation name or address",
+      "pickup": "Pickup location",
+      "pickupPlaceholder": "Hotel, address or landmark",
+      "destination": "Destination or route",
+      "destinationPlaceholder": "Where you would like to go",
+      "notes": "Notes or special instructions (optional)",
+      "notesPlaceholder": "e.g. Extra luggage or child booster seat",
+      "cancel": "Cancel",
+      "submit": "Send request",
+      "submitting": "Sending…",
+      "errDateTime": "Please choose a date and time.",
+      "errLocation": "Please fill in the pickup and destination details.",
+      "errSubmit": "We couldn't send your request. Please try again."
     },
     "booking": {
       "received": "Request received",
@@ -1136,10 +1162,7 @@
       "perNight": "per night",
       "totalFrom": "From {{total}} for the whole stay",
       "noPrice": "Nightly rate not listed",
-      "amenities": "Amenities",
-      "statusNote": "Booked on the provider's site. YourTrip does not track whether your booking is confirmed.",
-      "provider": "View on provider",
-      "noLink": "Provider link not available"
+      "amenities": "Amenities"
     },
     "transport": {
       "eyebrow": "Transportation",

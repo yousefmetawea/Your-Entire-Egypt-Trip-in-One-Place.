@@ -65,7 +65,6 @@ describe('budgetAnalytics', () => {
     amenities: ['Wi-Fi'],
     images: [],
     location: { lat: 30.02, lng: 31.25 },
-    externalUrl: 'https://example.com/stay',
     isDemo: true,
     placeholders: [],
   };

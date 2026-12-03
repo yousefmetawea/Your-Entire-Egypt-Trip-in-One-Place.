@@ -4,28 +4,20 @@ import { COPY, TYPE_IMAGE } from './copy';
 
 export interface TransportCardProps {
   option: TransportOption;
-  onRequestTransfer?: () => void;
-  onOpenExternalModal?: (url: string) => void;
+  onRequestTransfer?: (option: TransportOption) => void;
 }
 
-export function TransportCard({
-  option,
-  onRequestTransfer,
-  onOpenExternalModal,
-}: TransportCardProps) {
+export function TransportCard({ option, onRequestTransfer }: TransportCardProps) {
   const { t, i18n } = useTranslation();
   const isAr = i18n.language === 'ar';
   const name = isAr && option.name.ar ? option.name.ar : option.name.en;
   const description =
     isAr && option.description?.ar ? option.description.ar : option.description?.en;
-  const isInternal = option.bookable === 'internal';
 
-  const typeLabel = option.type.replace('-', ' ');
-  const cta = isInternal
-    ? t('stayTransport.transport.requestCta', 'Request Transfer')
-    : t('stayTransport.transport.viewProviderCta', 'View on provider ↗');
-  const act = isInternal ? onRequestTransfer : () => onOpenExternalModal?.(option.externalUrl!);
-  const hasAction = isInternal || !!option.externalUrl;
+  const typeLabel = t(`stayTransport.transport.types.${option.type}`, option.type.replace('-', ' '));
+  const cta = option.type === 'transfer'
+    ? t('stayTransport.transport.requestCta')
+    : t('stayTransport.transport.requestGeneralCta');
 
   return (
     <article className="group relative isolate flex h-full min-h-[27rem] flex-col justify-between overflow-hidden rounded-[1.75rem] bg-[#101C15] text-white shadow-[0_30px_60px_-30px_rgba(11,21,16,0.7)] ring-1 ring-white/10">
@@ -44,13 +36,8 @@ export function TransportCard({
           {typeLabel}
         </span>
         <span className="flex items-center gap-2 rounded-full border border-white/15 bg-black/30 px-3 py-1.5 text-[0.68rem] font-medium tracking-wide text-white/85 backdrop-blur-md">
-          <span
-            className={`size-1.5 rounded-full ${isInternal ? 'bg-[#B6CE67]' : 'bg-white/60'}`}
-            aria-hidden
-          />
-          {isInternal
-            ? t('stayTransport.transport.managedBadge', 'Managed Request')
-            : t('stayTransport.transport.externalBadge', 'External booking')}
+          <span className="size-1.5 rounded-full bg-[#B6CE67]" aria-hidden />
+          {t('stayTransport.transport.managedBadge')}
         </span>
       </div>
 
@@ -80,19 +67,13 @@ export function TransportCard({
               <span className="text-sm text-white/70">{isAr ? 'السعر متغير' : 'Price varies'}</span>
             )}
           </div>
-          {hasAction ? (
-            <button
-              type="button"
-              onClick={act}
-              className={`rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
-                isInternal
-                  ? 'bg-white text-[#101C15] hover:bg-[#B6CE67]'
-                  : 'border border-white/40 bg-white/5 text-white backdrop-blur-md hover:bg-white/15'
-              }`}
-            >
-              {cta}
-            </button>
-          ) : null}
+          <button
+            type="button"
+            onClick={() => onRequestTransfer?.(option)}
+            className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#101C15] transition-all duration-300 hover:bg-[#B6CE67] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            {cta}
+          </button>
         </div>
       </div>
     </article>

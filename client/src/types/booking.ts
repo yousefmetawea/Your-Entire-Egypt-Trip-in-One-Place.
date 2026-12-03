@@ -22,6 +22,9 @@ export interface AirportTransferDetails {
   time: string;
   passengers: number;
   flightNumber?: string;
+  /** Which transport option was requested. Missing on requests made before this existed (airport transfers). */
+  transportOptionId?: string;
+  serviceName?: string;
   notes?: string;
 }
 

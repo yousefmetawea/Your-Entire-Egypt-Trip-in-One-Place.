@@ -29,7 +29,6 @@ export interface IAccommodation extends Document {
     license?: string;
     sourceUrl?: string;
   }>;
-  externalUrl: string | null;
   isDemo: boolean;
   placeholders: string[];
 }
@@ -43,7 +42,6 @@ const accommodationSchema = new Schema<IAccommodation>(
     amenities: { type: [String], default: [] },
     location: { type: geoPointSchema, default: null },
     images: { type: [imageAssetSchema], default: [] },
-    externalUrl: { type: String, default: null },
     isDemo: { type: Boolean, default: true },
     placeholders: { type: [String], default: [] },
   },
