@@ -17,10 +17,12 @@ import { useTripEditor } from '../../hooks/useTripEditor';
 import { getActivityTitle } from '../../lib/builder/display';
 import { summarizeItinerary } from '../../lib/builder/summary';
 import { formatIsoDate } from '../../lib/date';
+import { cn } from '../../lib/cn';
 import { Button } from '../ui/Button';
 import { Container } from '../ui/Container';
 import { Modal } from '../ui/Modal';
 import { Section } from '../ui/Section';
+import { ClockIcon, MapPinIcon } from '../ui/icons';
 import { AddActivityDialog } from './AddActivityDialog';
 import { BuilderDayPanel } from './BuilderDayPanel';
 import { BuilderHeader } from './BuilderHeader';
@@ -29,7 +31,6 @@ import { BuilderSummary } from './BuilderSummary';
 import { BuilderTitleDialog } from './BuilderTitleDialog';
 import { DayTabs } from './DayTabs';
 import { TripBackdrop } from './TripBackdrop';
-import { TripRoutePanel } from './TripRoutePanel';
 import { TripStatsStrip } from './TripStatsStrip';
 import { DAY_DROP_PREFIX } from './dndIds';
 
@@ -66,6 +67,8 @@ export function ItineraryBuilder({ trip: initialTrip, places }: ItineraryBuilder
   const editor = useTripEditor(initialTrip);
   const trip = editor.trip;
   const [selectedDayId, setSelectedDayId] = useState(initialTrip.days[0]?.id ?? '');
+  const [selectedActivityId, setSelectedActivityId] = useState<string | null>(null);
+  const [mobileView, setMobileView] = useState<'timeline' | 'map'>('timeline');
   const [addOpen, setAddOpen] = useState(false);
   const [titleOpen, setTitleOpen] = useState(false);
   const [pendingRemoval, setPendingRemoval] = useState<PendingRemoval | null>(null);
@@ -83,9 +86,9 @@ export function ItineraryBuilder({ trip: initialTrip, places }: ItineraryBuilder
     () =>
       new Set(
         trip.days.flatMap((day) =>
-          day.activities.flatMap((activity) =>
-            activity.source.type === 'place' ? [activity.source.placeId] : [],
-          ),
+          day.activities
+            .filter((activity) => activity.source.type === 'place')
+            .map((activity) => (activity.source as { placeId: PlaceId }).placeId),
         ),
       ),
     [trip.days],
@@ -203,6 +206,23 @@ export function ItineraryBuilder({ trip: initialTrip, places }: ItineraryBuilder
     }
   }
 
+  /** Marker click identifies the activity: select it and reveal its stop card. */
+  function handleSelectFromMap(activityId: string): void {
+    setSelectedActivityId(activityId);
+    setMobileView('timeline');
+    requestAnimationFrame(() => {
+      document
+        .querySelector(`[data-stop-id="${activityId}"]`)
+        ?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+    });
+  }
+
+  /** Selecting a stop focuses the map on its marker. */
+  function handleSelectFromTimeline(activityId: string): void {
+    setSelectedActivityId(activityId);
+    setMobileView('map');
+  }
+
   const removalTitle =
     pendingRemoval?.kind === 'activity'
       ? t('trip.builder.removeActivity.title')
@@ -238,29 +258,19 @@ export function ItineraryBuilder({ trip: initialTrip, places }: ItineraryBuilder
     >
       <TripBackdrop />
       <Container>
-        <div className="grid grid-cols-1 items-end gap-space-xl lg:grid-cols-12">
-          <div className="lg:col-span-7">
-            <BuilderHeader
-              trip={trip}
-              canUndo={editor.canUndo}
-              canRedo={editor.canRedo}
-              saveStatus={editor.saveStatus}
-              onRetrySave={editor.retrySave}
-              onUndo={editor.undo}
-              onRedo={editor.redo}
-              onEditTitle={() => setTitleOpen(true)}
-            />
-          </div>
-          <div className="lg:col-span-5">
-            <TripRoutePanel
-              trip={trip}
-              placesById={placesById}
-              dayIndex={Math.max(0, selectedDayNumber - 1)}
-            />
-          </div>
-        </div>
+        <BuilderHeader
+          trip={trip}
+          placesById={placesById}
+          canUndo={editor.canUndo}
+          canRedo={editor.canRedo}
+          saveStatus={editor.saveStatus}
+          onRetrySave={editor.retrySave}
+          onUndo={editor.undo}
+          onRedo={editor.redo}
+          onEditTitle={() => setTitleOpen(true)}
+        />
 
-        <div className="mt-space-xl">
+        <div className="mt-space-lg">
           <TripStatsStrip summary={summary} dayCount={trip.days.length} />
         </div>
 
@@ -274,6 +284,7 @@ export function ItineraryBuilder({ trip: initialTrip, places }: ItineraryBuilder
           <div className="mt-space-xl">
             <DayTabs
               days={trip.days}
+              placesById={placesById}
               selectedDayId={selectedDay?.id ?? ''}
               onSelect={setSelectedDayId}
               onAddDay={handleAddDay}
@@ -284,38 +295,80 @@ export function ItineraryBuilder({ trip: initialTrip, places }: ItineraryBuilder
           </div>
 
           {selectedDay ? (
-            <div className="mt-space-lg grid grid-cols-1 items-start gap-gutter-lg lg:grid-cols-12">
-              <motion.div
-                key={selectedDay.id}
-                initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                className="lg:col-span-7"
+            <div className="mt-space-lg">
+              <div
+                role="tablist"
+                aria-label={t('trip.builder.workspace.switchLabel')}
+                className="mb-space-md grid grid-cols-2 gap-space-xs rounded-full border border-hairline bg-surface-container-lowest p-space-xs lg:hidden"
               >
-                <BuilderDayPanel
-                  day={selectedDay}
-                  dayNumber={selectedDayNumber}
-                  days={trip.days}
-                  placesById={placesById}
-                  onAddActivity={() => setAddOpen(true)}
-                  onUpdateActivity={editor.updateActivity}
-                  onMoveActivity={editor.moveActivity}
-                  onRequestRemoveActivity={handleRequestRemoveActivity}
-                />
-              </motion.div>
+                {(['timeline', 'map'] as const).map((view) => (
+                  <button
+                    key={view}
+                    type="button"
+                    role="tab"
+                    aria-selected={mobileView === view}
+                    onClick={() => setMobileView(view)}
+                    className={cn(
+                      'inline-flex min-h-11 items-center justify-center gap-space-xs rounded-full type-label-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary',
+                      mobileView === view
+                        ? 'bg-[#1f6b3f] text-white shadow-resting'
+                        : 'text-on-surface-variant hover:text-primary',
+                    )}
+                  >
+                    {view === 'timeline' ? (
+                      <ClockIcon className="size-4" />
+                    ) : (
+                      <MapPinIcon className="size-4" />
+                    )}
+                    {view === 'timeline'
+                      ? t('trip.builder.workspace.timeline')
+                      : t('trip.builder.workspace.map')}
+                  </button>
+                ))}
+              </div>
 
-              <div className="lg:sticky lg:top-28 lg:col-span-5">
-                <BuilderMap
-                  day={selectedDay}
-                  dayNumber={selectedDayNumber}
-                  placesById={placesById}
-                />
+              <div className="grid grid-cols-1 items-start gap-gutter-lg lg:grid-cols-12">
+                <div
+                  className={cn(
+                    'lg:col-span-7 lg:sticky lg:top-28',
+                    mobileView !== 'map' && 'max-lg:hidden',
+                  )}
+                >
+                  <BuilderMap
+                    day={selectedDay}
+                    dayNumber={selectedDayNumber}
+                    placesById={placesById}
+                    selectedStopId={selectedActivityId}
+                    onSelectStop={handleSelectFromMap}
+                  />
+                </div>
+
+                <motion.div
+                  key={selectedDay.id}
+                  initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                  className={cn('lg:col-span-5', mobileView !== 'timeline' && 'max-lg:hidden')}
+                >
+                  <BuilderDayPanel
+                    day={selectedDay}
+                    dayNumber={selectedDayNumber}
+                    days={trip.days}
+                    placesById={placesById}
+                    selectedActivityId={selectedActivityId}
+                    onSelectActivity={handleSelectFromTimeline}
+                    onAddActivity={() => setAddOpen(true)}
+                    onUpdateActivity={editor.updateActivity}
+                    onMoveActivity={editor.moveActivity}
+                    onRequestRemoveActivity={handleRequestRemoveActivity}
+                  />
+                </motion.div>
               </div>
             </div>
           ) : null}
 
           <div className="mt-space-xl">
-            <BuilderSummary trip={trip} summary={summary} />
+            <BuilderSummary trip={trip} summary={summary} placesById={placesById} />
           </div>
         </DndContext>
       </Container>

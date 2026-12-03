@@ -16,6 +16,8 @@ export interface BuilderDayPanelProps {
   dayNumber: number;
   days: TripDay[];
   placesById: ReadonlyMap<PlaceId, Place>;
+  selectedActivityId: string | null;
+  onSelectActivity: (activityId: string) => void;
   onAddActivity: () => void;
   onUpdateActivity: (dayId: string, activityId: string, patch: ActivityPatch) => void;
   onMoveActivity: (activityId: string, fromDayId: string, toDayId: string, toIndex: number) => void;
@@ -27,6 +29,8 @@ export function BuilderDayPanel({
   dayNumber,
   days,
   placesById,
+  selectedActivityId,
+  onSelectActivity,
   onAddActivity,
   onUpdateActivity,
   onMoveActivity,
@@ -115,7 +119,10 @@ export function BuilderDayPanel({
       <div className="p-space-lg">
         {day.activities.length > 0 ? (
           <SortableContext items={activityIds} strategy={verticalListSortingStrategy}>
-            <ol className="space-y-space-sm" aria-label={t('trip.days.activitiesLabel', { date })}>
+            <ol
+              className="tb-timeline space-y-space-md"
+              aria-label={t('trip.days.activitiesLabel', { date })}
+            >
               {day.activities.map((activity, index) => (
                 <ActivityCard
                   key={activity.id}
@@ -124,6 +131,8 @@ export function BuilderDayPanel({
                   days={days}
                   index={index}
                   place={getActivityPlace(activity, placesById)}
+                  selected={activity.id === selectedActivityId}
+                  onSelect={onSelectActivity}
                   onSave={handleSave}
                   onRequestRemove={(item) => onRequestRemoveActivity(day, item)}
                 />

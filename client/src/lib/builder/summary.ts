@@ -1,4 +1,13 @@
-import type { CurrencyCode, Money, Trip, TripActivity, TripDay } from '../../types';
+import type {
+  CurrencyCode,
+  Money,
+  Place,
+  PlaceCategory,
+  PlaceId,
+  Trip,
+  TripActivity,
+  TripDay,
+} from '../../types';
 
 export interface DayTiming {
   missingStartCount: number;
@@ -240,4 +249,76 @@ export function getBudgetStatus(
     ratio,
     remaining: roundMoney(budget.amount - matching.groupTotal),
   };
+}
+
+export interface CategoryCostShare {
+  category: PlaceCategory | 'custom';
+  /** Per-traveler amount in the group currency. */
+  amount: number;
+  /** Share of the currency total (0-1). */
+  share: number;
+}
+
+export interface CurrencyCostBreakdown {
+  currency: CurrencyCode;
+  /** Per-traveler total for priced activities in this currency. */
+  total: number;
+  activityCount: number;
+  shares: CategoryCostShare[];
+}
+
+/**
+ * Per-currency category breakdown of estimated activity costs (per traveler).
+ * Shares describe the split of the estimated activity total, never a percent of the trip budget.
+ */
+export function computeCostBreakdown(
+  trip: Trip,
+  placesById: ReadonlyMap<PlaceId, Place>,
+): CurrencyCostBreakdown[] {
+  const byCurrency = new Map<
+    CurrencyCode,
+    { total: number; count: number; byCategory: Map<PlaceCategory | 'custom', number> }
+  >();
+
+  for (const day of trip.days) {
+    for (const activity of day.activities) {
+      if (!activity.estimatedCost) {
+        continue;
+      }
+
+      const currency = activity.estimatedCost.currency;
+      const bucket = byCurrency.get(currency) ?? {
+        total: 0,
+        count: 0,
+        byCategory: new Map<PlaceCategory | 'custom', number>(),
+      };
+      bucket.total += activity.estimatedCost.amount;
+      bucket.count += 1;
+
+      const category =
+        activity.source.type === 'place'
+          ? (placesById.get(activity.source.placeId)?.category ?? 'custom')
+          : 'custom';
+      bucket.byCategory.set(
+        category,
+        (bucket.byCategory.get(category) ?? 0) + activity.estimatedCost.amount,
+      );
+      byCurrency.set(currency, bucket);
+    }
+  }
+
+  return [...byCurrency.entries()]
+    .map(([currency, bucket]) => {
+      const total = roundMoney(bucket.total);
+      const shares: CategoryCostShare[] = [...bucket.byCategory.entries()]
+        .map(([category, amount]) => ({
+          category,
+          amount: roundMoney(amount),
+          share: bucket.total > 0 ? amount / bucket.total : 0,
+        }))
+        .sort((left, right) => right.amount - left.amount);
+
+      return { currency, total, activityCount: bucket.count, shares };
+    })
+    .sort((left, right) => left.currency.localeCompare(right.currency));
 }

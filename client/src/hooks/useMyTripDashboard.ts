@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Accommodation, BookingRequest, Place, Trip } from '../types';
 import { services } from '../services';
 import {
@@ -7,6 +7,7 @@ import {
 } from '../lib/dashboard/budgetAnalytics';
 import { getDraftPlaceIds } from '../lib/planner/draft';
 import { calculateTripPhase, type TripPhaseInfo } from '../lib/dashboard/tripPhase';
+import { pickDefaultTripId } from '../lib/dashboard/pickTrip';
 
 export const STORE_UPDATED_EVENT = 'discover-cairo:store-updated';
 
@@ -16,7 +17,7 @@ export function notifyStoreUpdated() {
   }
 }
 
-export function useMyTripDashboard() {
+export function useMyTripDashboard(preferredTripId: string | null = null) {
   const [trips, setTrips] = useState<Trip[]>([]);
   const [selectedTripId, setSelectedTripId] = useState<string | null>(null);
   const [bookingRequests, setBookingRequests] = useState<BookingRequest[]>([]);
@@ -27,6 +28,11 @@ export function useMyTripDashboard() {
   const [actionLoading, setActionLoading] = useState(false);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
+  // Read through a ref so a link change never refetches everything.
+  const preferredRef = useRef(preferredTripId);
+  useEffect(() => {
+    preferredRef.current = preferredTripId;
+  }, [preferredTripId]);
 
   // Load all initial data
   const loadData = useCallback(async () => {
@@ -45,20 +51,12 @@ export function useMyTripDashboard() {
       setAccommodations(fetchedAccs);
       setPlaces(fetchedPlaces);
 
-      // Auto-select primary trip if none selected or if previously selected no longer exists
-      setSelectedTripId((prev) => {
-        if (prev && fetchedTrips.some((t) => t.id === prev)) {
-          return prev;
-        }
-        // Prefer active, then upcoming, then draft, then first available
-        const active = fetchedTrips.find((t) => t.status === 'active');
-        if (active) return active.id;
-        const upcoming = fetchedTrips.find((t) => t.status === 'upcoming');
-        if (upcoming) return upcoming.id;
-        const draft = fetchedTrips.find((t) => t.status === 'draft');
-        if (draft) return draft.id;
-        return fetchedTrips[0]?.id ?? null;
-      });
+      // Keep the current selection while it still exists, otherwise pick the default.
+      setSelectedTripId((prev) =>
+        prev && fetchedTrips.some((t) => t.id === prev)
+          ? prev
+          : pickDefaultTripId(fetchedTrips, preferredRef.current),
+      );
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to load dashboard data.');
     } finally {
@@ -83,16 +81,7 @@ export function useMyTripDashboard() {
         setAccommodations(fetchedAccs);
         setPlaces(fetchedPlaces);
 
-        const activeTripItem = fetchedTrips.find((t) => t.status === 'active');
-        const upcomingTripItem = fetchedTrips.find((t) => t.status === 'upcoming');
-        const draftTripItem = fetchedTrips.find((t) => t.status === 'draft');
-        setSelectedTripId(
-          activeTripItem?.id ??
-            upcomingTripItem?.id ??
-            draftTripItem?.id ??
-            fetchedTrips[0]?.id ??
-            null,
-        );
+        setSelectedTripId(pickDefaultTripId(fetchedTrips, preferredRef.current));
         setLoading(false);
       })
       .catch((err: unknown) => {

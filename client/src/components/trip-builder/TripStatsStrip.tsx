@@ -3,6 +3,7 @@ import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 
 import { useTranslation } from 'react-i18next';
 import type { ItinerarySummary } from '../../lib/builder/summary';
 import { formatMoney } from '../../lib/placeDetails';
+import { cn } from '../../lib/cn';
 import type { CurrencyCode } from '../../types';
 
 function Money({ amount, currency }: { amount: number; currency: CurrencyCode }) {
@@ -22,7 +23,7 @@ function Money({ amount, currency }: { amount: number; currency: CurrencyCode })
   return <motion.span>{text}</motion.span>;
 }
 
-function Tile({
+function Cell({
   label,
   index,
   children,
@@ -37,22 +38,22 @@ function Tile({
 
   return (
     <motion.div
-      initial={reduce ? false : { opacity: 0, y: 18 }}
+      initial={reduce ? false : { opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, delay: 0.35 + index * 0.08, ease: [0.16, 1, 0.3, 1] }}
-      className={
-        accent
-          ? 'rounded-2xl border border-[#B6CE67]/35 bg-[#B6CE67]/10 px-space-lg py-space-md'
-          : 'rounded-2xl border border-white/12 bg-surface-container px-space-lg py-space-md'
-      }
+      transition={{ duration: 0.6, delay: 0.2 + index * 0.08, ease: [0.16, 1, 0.3, 1] }}
+      className={cn(
+        'min-w-0 border-hairline px-space-lg py-space-md max-lg:odd:border-s-0 max-lg:[&:nth-child(-n+2)]:border-b lg:border-s lg:first:border-s-0',
+        accent ? 'bg-[#e9f0c8]' : 'bg-white',
+      )}
     >
-      <dt className="type-label-sm text-on-surface-variant">{label}</dt>
+      <dt className={cn('type-label-sm', accent ? 'text-[#26401f]' : 'text-on-surface-variant')}>
+        {label}
+      </dt>
       <dd
-        className={
-          accent
-            ? 'mt-space-xs font-display text-[1.65rem] leading-tight sm:text-3xl text-[#B6CE67] md:text-4xl'
-            : 'mt-space-xs font-display text-xl leading-tight sm:text-2xl text-primary md:text-3xl'
-        }
+        className={cn(
+          'mt-space-xs font-display leading-tight break-words text-primary',
+          accent ? 'text-[1.7rem] sm:text-3xl md:text-4xl' : 'text-2xl md:text-3xl',
+        )}
       >
         {children}
       </dd>
@@ -60,6 +61,7 @@ function Tile({
   );
 }
 
+/** Connected editorial strip: one surface, four linked stats, the cost cell carries the lime accent. */
 export function TripStatsStrip({
   summary,
   dayCount,
@@ -70,8 +72,20 @@ export function TripStatsStrip({
   const { t } = useTranslation();
 
   return (
-    <dl className="grid grid-cols-2 gap-space-md lg:grid-cols-4">
-      <Tile accent index={0} label={t('trip.builder.summary.costTitle')}>
+    <dl
+      aria-label={t('trip.builder.summary.eyebrow')}
+      className="grid grid-cols-2 overflow-hidden rounded-2xl border border-hairline shadow-[0_18px_36px_-28px_rgba(16,28,21,0.4)] lg:grid-cols-4"
+    >
+      <Cell index={0} label={t('trip.summary.daysLabel')}>
+        {t('trip.summary.dayCount', { count: dayCount })}
+      </Cell>
+      <Cell index={1} label={t('trip.summary.activitiesLabel')}>
+        {t('trip.summary.activityCount', { count: summary.activityCount })}
+      </Cell>
+      <Cell index={2} label={t('trip.summary.placesLabel')}>
+        {t('trip.summary.placeCount', { count: summary.placeCount })}
+      </Cell>
+      <Cell accent index={3} label={t('trip.builder.summary.costTitle')}>
         {summary.costs.length > 0 ? (
           summary.costs.map((cost, i) => (
             <span key={cost.currency}>
@@ -82,16 +96,7 @@ export function TripStatsStrip({
         ) : (
           <span className="text-on-surface-variant">{'\u2014'}</span>
         )}
-      </Tile>
-      <Tile index={1} label={t('trip.summary.daysLabel')}>
-        {t('trip.summary.dayCount', { count: dayCount })}
-      </Tile>
-      <Tile index={2} label={t('trip.summary.activitiesLabel')}>
-        {t('trip.summary.activityCount', { count: summary.activityCount })}
-      </Tile>
-      <Tile index={3} label={t('trip.summary.placesLabel')}>
-        {t('trip.summary.placeCount', { count: summary.placeCount })}
-      </Tile>
+      </Cell>
     </dl>
   );
 }

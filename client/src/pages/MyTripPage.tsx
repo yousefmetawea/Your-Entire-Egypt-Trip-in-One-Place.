@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { useMyTripDashboard } from '../hooks/useMyTripDashboard';
 import { DashboardEmptyState } from '../components/dashboard/DashboardEmptyState';
@@ -19,6 +20,8 @@ import { computeTripStats, countTransfers, pickHeroPlace } from '../lib/mytrip/s
 export default function MyTripPage() {
   usePageTitle();
   const { t } = useTranslation();
+  const [searchParams] = useSearchParams();
+  const preferredTripId = searchParams.get('trip');
 
   const {
     trips,
@@ -40,7 +43,7 @@ export default function MyTripPage() {
     reload,
     resetLocalData,
     dismissNotice,
-  } = useMyTripDashboard();
+  } = useMyTripDashboard(preferredTripId);
 
   const placesById = useMemo(() => new Map(places.map((p) => [p.id, p] as const)), [places]);
   const stats = useMemo(() => (activeTrip ? computeTripStats(activeTrip) : null), [activeTrip]);

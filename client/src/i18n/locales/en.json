@@ -621,7 +621,8 @@
         "untitled": "Untitled activity",
         "drag": "Reorder {{title}}",
         "edit": "Edit {{title}}",
-        "remove": "Remove {{title}}"
+        "remove": "Remove {{title}}",
+        "showOnMap": "Show {{title}} on the map"
       },
       "fields": {
         "activityTitle": "Activity title",
@@ -710,7 +711,20 @@
         "missingPrices_one": "{{count}} activity has no estimated price.",
         "missingPrices_other": "{{count}} activities have no estimated price.",
         "stayTransport": "Stay and transport are not added to this itinerary yet.",
-        "demoNote": "Saved in this browser. Prices and availability are estimates, not live, and nothing is booked."
+        "demoNote": "Saved in this browser. Prices and availability are estimates, not live, and nothing is booked.",
+        "stayTitle": "Stay",
+        "transportTitle": "Transport requests",
+        "breakdownTitle": "Cost breakdown by category",
+        "shareLabel": "{{percent}}% of the estimated activity cost",
+        "budgetRemaining": "{{amount}} remaining within your budget.",
+        "budgetOverBy": "Estimated activity costs exceed your budget by {{amount}}.",
+        "noStaySelected": "No accommodation selected yet.",
+        "stayUnpriced": "Estimated nightly price not listed",
+        "stayWithNights": "From {{nightly}} {{curr}}/night · Est. ~{{total}} {{curr}} ({{nights}} nights)",
+        "stayNightly": "From {{nightly}} {{curr}}/night",
+        "transferCount_one": "{{count}} transfer request",
+        "transferCount_other": "{{count}} transfer requests",
+        "noTransfers": "No airport transfer requests."
       },
       "removeActivity": {
         "title": "Remove this activity?",
@@ -724,10 +738,25 @@
         "descriptionWithActivities_other": "Day {{day}} has {{count}} activities. Removing the day will remove them too. You can undo this change.",
         "action": "Remove last day"
       },
-      "routePanel": {
-        "title": "Your route",
-        "count_one": "{{count}} city",
-        "count_other": "{{count}} cities"
+      "workspace": {
+        "switchLabel": "Day view",
+        "timeline": "Timeline",
+        "map": "Map"
+      },
+      "snapshot": {
+        "title": "Trip Snapshot",
+        "duration": "Duration",
+        "days_one": "day",
+        "days_other": "days",
+        "places": "Places",
+        "placesUnit_one": "place",
+        "placesUnit_other": "places",
+        "start": "Starting destination",
+        "firstStop": "First stop",
+        "dayAt": "Day {{day}} at {{time}}",
+        "dayOnly": "Day {{day}}",
+        "budget": "Budget",
+        "estimatedCost": "Estimated cost"
       }
     },
     "summary": {

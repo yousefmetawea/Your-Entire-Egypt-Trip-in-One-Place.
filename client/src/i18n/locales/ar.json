@@ -629,7 +629,8 @@
         "untitled": "نشاط بدون عنوان",
         "drag": "إعادة ترتيب {{title}}",
         "edit": "تعديل {{title}}",
-        "remove": "حذف {{title}}"
+        "remove": "حذف {{title}}",
+        "showOnMap": "عرض {{title}} على الخريطة"
       },
       "fields": {
         "activityTitle": "عنوان النشاط",
@@ -718,7 +719,20 @@
         "missingPrices_one": "{{count}} نشاط بدون سعر تقديري.",
         "missingPrices_other": "{{count}} أنشطة بدون سعر تقديري.",
         "stayTransport": "لم تتم إضافة الإقامة والمواصلات لهذا المسار بعد.",
-        "demoNote": "محفوظ في هذا المتصفح. الأسعار والتوفر تقديرية وليست مباشرة، ولا يوجد حجز."
+        "demoNote": "محفوظ في هذا المتصفح. الأسعار والتوفر تقديرية وليست مباشرة، ولا يوجد حجز.",
+        "stayTitle": "الإقامة",
+        "transportTitle": "طلبات النقل",
+        "breakdownTitle": "توزيع التكلفة حسب الفئة",
+        "shareLabel": "{{percent}}% من التكلفة التقديرية للأنشطة",
+        "budgetRemaining": "متبقٍ {{amount}} من ميزانيتك.",
+        "budgetOverBy": "التكلفة التقديرية للأنشطة تتجاوز ميزانيتك بمقدار {{amount}}.",
+        "noStaySelected": "لم يتم اختيار إقامة بعد.",
+        "stayUnpriced": "السعر التقديري لليلة غير مدرج",
+        "stayWithNights": "من {{nightly}} {{curr}}/ليلة · تقدير ~{{total}} {{curr}} ({{nights}} ليالٍ)",
+        "stayNightly": "من {{nightly}} {{curr}}/ليلة",
+        "transferCount_one": "طلب نقل واحد",
+        "transferCount_other": "{{count}} طلبات نقل",
+        "noTransfers": "لا توجد طلبات نقل من المطار."
       },
       "removeActivity": {
         "title": "هل تريد إزالة هذا النشاط؟",
@@ -732,14 +746,33 @@
         "descriptionWithActivities_other": "اليوم {{day}} يحتوي على {{count}} أنشطة سيتم حذفها أيضاً. يمكنك التراجع.",
         "action": "حذف اليوم الأخير"
       },
-      "routePanel": {
-        "title": "مسارك",
-        "count_zero": "{{count}} مدن",
-        "count_one": "مدينة واحدة",
-        "count_two": "مدينتان",
-        "count_few": "{{count}} مدن",
-        "count_many": "{{count}} مدينة",
-        "count_other": "{{count}} مدينة"
+      "workspace": {
+        "switchLabel": "عرض اليوم",
+        "timeline": "البرنامج",
+        "map": "الخريطة"
+      },
+      "snapshot": {
+        "title": "لمحة عن الرحلة",
+        "duration": "المدة",
+        "days_zero": "يوم",
+        "days_one": "يوم",
+        "days_two": "يومان",
+        "days_few": "أيام",
+        "days_many": "يوماً",
+        "days_other": "يوم",
+        "places": "الأماكن",
+        "placesUnit_zero": "مكان",
+        "placesUnit_one": "مكان",
+        "placesUnit_two": "مكانان",
+        "placesUnit_few": "أماكن",
+        "placesUnit_many": "مكاناً",
+        "placesUnit_other": "مكان",
+        "start": "وجهة البداية",
+        "firstStop": "المحطة الأولى",
+        "dayAt": "اليوم {{day}} الساعة {{time}}",
+        "dayOnly": "اليوم {{day}}",
+        "budget": "الميزانية",
+        "estimatedCost": "التكلفة التقديرية"
       }
     },
     "summary": {

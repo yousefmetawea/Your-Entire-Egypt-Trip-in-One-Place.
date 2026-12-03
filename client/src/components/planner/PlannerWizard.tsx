@@ -51,7 +51,7 @@ export function PlannerWizard() {
     const result = await planner.generate();
 
     if (result.ok) {
-      navigate(`/trip/${result.trip.id}`);
+      navigate(`/my-trip?trip=${encodeURIComponent(result.trip.id)}`);
       return;
     }
 

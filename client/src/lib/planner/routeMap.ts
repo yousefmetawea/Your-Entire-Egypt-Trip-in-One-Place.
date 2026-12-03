@@ -1,4 +1,4 @@
-import type { PlaceCategory } from '../../types';
+import type { Place, PlaceCategory, PlaceId, Trip } from '../../types';
 
 /**
  * Data behind the planner's route map. Cities and the interests they match come from the
@@ -90,8 +90,8 @@ export function project(lat: number, lon: number): { x: number; y: number } {
   };
 }
 
-/** Coarse outline of Egypt (lat, lon). Only used to place the dot grid. */
-const OUTLINE: ReadonlyArray<readonly [number, number]> = [
+/** Coarse outline of Egypt (lat, lon). Places the dot grid and draws the trip map shape. */
+export const OUTLINE: ReadonlyArray<readonly [number, number]> = [
   [31.57, 25.0],
   [31.35, 27.2],
   [31.2, 29.9],
@@ -183,4 +183,34 @@ const TOUR_ORDER: readonly RouteCityId[] = [
 /** Visit order for the selected cities. Cairo is always first. */
 export function orderRoute(cities: readonly RouteCity[]): RouteCity[] {
   return [...cities].sort((a, b) => TOUR_ORDER.indexOf(a.id) - TOUR_ORDER.indexOf(b.id));
+}
+
+/** The route city closest to a coordinate. */
+export function nearestRouteCityId(lat: number, lng: number): RouteCityId {
+  const at = project(lat, lng);
+  let best: RouteCityId = 'cairo';
+  let bestDistance = Infinity;
+  for (const city of ROUTE_CITIES) {
+    const point = project(city.lat, city.lon);
+    const distance = Math.hypot(point.x - at.x, point.y - at.y);
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      best = city.id;
+    }
+  }
+  return best;
+}
+
+/** The destinations for this trip: each stop snaps to the nearest route city. Cairo is always the hub. */
+export function getTripCityIds(trip: Trip, placesById: ReadonlyMap<PlaceId, Place>): RouteCityId[] {
+  const ids = new Set<RouteCityId>(['cairo']);
+  for (const day of trip.days) {
+    for (const activity of day.activities) {
+      if (activity.source.type !== 'place') continue;
+      const location = placesById.get(activity.source.placeId)?.location;
+      if (!location) continue;
+      ids.add(nearestRouteCityId(location.lat, location.lng));
+    }
+  }
+  return [...ids];
 }

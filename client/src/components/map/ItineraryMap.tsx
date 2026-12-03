@@ -1,8 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MapContainer } from 'react-leaflet';
+import L from 'leaflet';
+import { MapContainer, useMap } from 'react-leaflet';
 import type { Place, PlaceId, TripDay } from '../../types';
-import { countUnmappedActivities, extractMappedStops } from '../../lib/map/markers';
+import {
+  countUnmappedActivities,
+  extractMappedStops,
+  type MappedStop,
+} from '../../lib/map/markers';
 import { LuxuryTileLayer } from './LuxuryTileLayer';
 import { MapBoundsFitter } from './MapBoundsFitter';
 import { RoutePolyline } from './RoutePolyline';
@@ -22,6 +27,60 @@ export interface ItineraryMapProps {
   onSelectStop?: (stopId: string) => void;
   onHoverStop?: (stopId: string | null) => void;
   routeColor?: string;
+  heightClassName?: string;
+  /** Skip the tap-to-activate cover (for maps that already have their own tab on mobile). */
+  alwaysInteractive?: boolean;
+}
+
+/**
+ * Keeps Leaflet in step with its container. The map can mount while hidden (the mobile
+ * Timeline/Map tabs), where it measures 0x0 and draws broken tiles. When the container gets a
+ * real size, recompute it and fit the stops again.
+ */
+function MapResizeSync({ stops }: { stops: MappedStop[] }) {
+  const map = useMap();
+
+  useEffect(() => {
+    const container = map.getContainer();
+    if (typeof ResizeObserver === 'undefined') return;
+    let wasEmpty = container.clientWidth === 0 || container.clientHeight === 0;
+    const observer = new ResizeObserver(() => {
+      const empty = container.clientWidth === 0 || container.clientHeight === 0;
+      if (empty) {
+        wasEmpty = true;
+        return;
+      }
+      map.invalidateSize();
+      if (wasEmpty) {
+        wasEmpty = false;
+        if (stops.length === 1) {
+          map.setView([stops[0].lat, stops[0].lng], 15, { animate: false });
+        } else if (stops.length > 1) {
+          map.fitBounds(
+            L.latLngBounds(stops.map((stop) => [stop.lat, stop.lng] as [number, number])),
+            { padding: [40, 40], maxZoom: 16, animate: false },
+          );
+        }
+      }
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [map, stops]);
+
+  return null;
+}
+
+/** Pans the viewport to the selected stop so timeline selection is mirrored on the map. */
+function SelectedStopFocus({ stop }: { stop: MappedStop | null }) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (stop) {
+      map.panTo([stop.lat, stop.lng], { animate: true });
+    }
+  }, [map, stop]);
+
+  return null;
 }
 
 export function ItineraryMap({
@@ -33,11 +92,14 @@ export function ItineraryMap({
   onSelectStop: externalOnSelect,
   onHoverStop: externalOnHover,
   routeColor,
+  heightClassName = 'h-[420px]',
+  alwaysInteractive = false,
 }: ItineraryMapProps) {
   const { t } = useTranslation();
   const [internalSelectedId, setInternalSelectedId] = useState<string | null>(null);
   const [internalHoveredId, setInternalHoveredId] = useState<string | null>(null);
-  const [isMobileMapActive, setIsMobileMapActive] = useState(false);
+  const [mobileMapTapped, setIsMobileMapActive] = useState(false);
+  const isMobileMapActive = alwaysInteractive || mobileMapTapped;
 
   const selectedStopId = externalSelectedId !== undefined ? externalSelectedId : internalSelectedId;
   const hoveredStopId = externalHoveredId !== undefined ? externalHoveredId : internalHoveredId;
@@ -95,7 +157,7 @@ export function ItineraryMap({
       </div>
 
       {/* Map Container Area */}
-      <div className="relative h-[420px] w-full bg-surface-container-low">
+      <div className={`relative w-full bg-surface-container-low ${heightClassName}`}>
         {mappedStops.length > 0 ? (
           <>
             {/* Mobile Tap-To-Activate Overlay */}
@@ -128,6 +190,8 @@ export function ItineraryMap({
             >
               <LuxuryTileLayer />
               <MapBoundsFitter stops={mappedStops} />
+              <MapResizeSync stops={mappedStops} />
+              <SelectedStopFocus stop={selectedStop} />
               <RoutePolyline stops={mappedStops} color={routeColor} />
               <StopMarkers
                 stops={mappedStops}

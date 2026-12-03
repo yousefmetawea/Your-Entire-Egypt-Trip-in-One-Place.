@@ -6,6 +6,8 @@ export interface BuilderMapProps {
   day: TripDay;
   dayNumber: number;
   placesById: ReadonlyMap<PlaceId, Place>;
+  selectedStopId?: string | null;
+  onSelectStop?: (stopId: string) => void;
 }
 
 const LazyItineraryMap = lazy(() =>
@@ -14,16 +16,13 @@ const LazyItineraryMap = lazy(() =>
 
 export function BuilderMap(props: BuilderMapProps) {
   return (
-    <Suspense
-      fallback={
-        <div className="flex h-[480px] w-full flex-col gap-3 rounded-2xl border border-hairline bg-surface-container-low p-space-md">
-          <Skeleton className="h-6 w-1/3" />
-          <Skeleton className="h-[380px] w-full rounded-xl" />
-          <Skeleton className="h-4 w-2/3" />
-        </div>
-      }
-    >
-      <LazyItineraryMap {...props} />
+    <Suspense fallback={<Skeleton className="h-[420px] w-full rounded-2xl lg:h-[560px]" />}>
+      <LazyItineraryMap
+        {...props}
+        routeColor="#1f6b3f"
+        alwaysInteractive
+        heightClassName="h-[420px] lg:h-[560px]"
+      />
     </Suspense>
   );
 }
