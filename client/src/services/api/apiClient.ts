@@ -60,7 +60,7 @@ export async function apiClient<T>(endpoint: string, options: ApiClientOptions =
         code = 'VALIDATION';
         message = data?.error?.message || 'Validation failed';
       } else if (response.status === 401) {
-        code = 'UNAVAILABLE'; // Or custom auth code, mapped cleanly to ServiceError
+        code = 'UNAUTHENTICATED';
         message = data?.error?.message || 'Authentication required';
       } else if (response.status === 403) {
         code = 'UNAVAILABLE';

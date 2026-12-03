@@ -140,7 +140,12 @@ export function createApiServices(): Services {
       const catalogPlaces = await places.list();
 
       // 2. Fetch existing trips to find drafts
-      const myTrips = await this.listMine().catch(() => []);
+      const myTrips = await this.listMine().catch((error: unknown) => {
+        if (error instanceof ServiceError && error.code === 'UNAUTHENTICATED') {
+          throw error;
+        }
+        return [] as Trip[];
+      });
       const existingDraft = input.replaceTripId
         ? myTrips.find((t) => t.id === input.replaceTripId)
         : myTrips.find((t) => t.status === 'draft');

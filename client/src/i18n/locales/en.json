@@ -463,6 +463,7 @@
       "notSet": "Not set",
       "savedPlacesLabel": "Saved places",
       "checkingDraft": "Checking your draft trip…",
+      "signInRequired": "Sign in to save your trip. Your answers are saved and you will pick up where you left off.",
       "draftError": "We couldn’t check your draft trip. You can still generate an itinerary.",
       "includeSavedPlaces": "Include saved places",
       "savedPlacesHint_one": "{{count}} saved place will be included if it fits the trip.",

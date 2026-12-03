@@ -26,14 +26,15 @@ import {
 } from '../lib/planner/validation';
 import { isServiceError, services } from '../services';
 
-export type PlannerDraftStatus = 'loading' | 'ready' | 'error';
+export type PlannerDraftStatus = 'loading' | 'ready' | 'error' | 'signed-out';
 
 export type PlannerGenerateError = 'no-matches' | 'generic';
 
 export type GeneratePlannerResult =
   | { ok: true; trip: Trip }
   | { ok: false; reason: 'validation' }
-  | { ok: false; reason: 'service'; error: PlannerGenerateError };
+  | { ok: false; reason: 'service'; error: PlannerGenerateError }
+  | { ok: false; reason: 'unauthenticated' };
 
 interface PlannerState {
   values: PlannerFormValues;
@@ -128,9 +129,11 @@ export function useTripPlanner(): TripPlannerResult {
           return exists ? current : { ...current, generatedTripId: null };
         });
       })
-      .catch(() => {
+      .catch((error: unknown) => {
         if (active) {
-          setDraftStatus('error');
+          setDraftStatus(
+            isServiceError(error) && error.code === 'UNAUTHENTICATED' ? 'signed-out' : 'error',
+          );
         }
       });
 
@@ -248,6 +251,11 @@ export function useTripPlanner(): TripPlannerResult {
 
       return { ok: true, trip: result.trip };
     } catch (error) {
+      if (isServiceError(error) && error.code === 'UNAUTHENTICATED') {
+        setDraftStatus('signed-out');
+        return { ok: false, reason: 'unauthenticated' };
+      }
+
       const nextError: PlannerGenerateError =
         isServiceError(error) && error.code === 'VALIDATION' ? 'no-matches' : 'generic';
 

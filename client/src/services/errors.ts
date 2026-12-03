@@ -1,4 +1,5 @@
-export type ServiceErrorCode = 'NOT_FOUND' | 'VALIDATION' | 'STORAGE' | 'UNAVAILABLE';
+export type ServiceErrorCode =
+  'NOT_FOUND' | 'VALIDATION' | 'STORAGE' | 'UNAVAILABLE' | 'UNAUTHENTICATED';
 
 export class ServiceError extends Error {
   readonly code: ServiceErrorCode;

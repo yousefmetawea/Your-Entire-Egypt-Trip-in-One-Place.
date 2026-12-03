@@ -34,6 +34,19 @@ describe('API Client', () => {
     });
   });
 
+  it('maps a 401 response to the UNAUTHENTICATED error code', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 401,
+      json: async () => ({ error: { message: 'Authentication required' } }),
+    });
+
+    await expect(apiClient('/trips')).rejects.toMatchObject({
+      code: 'UNAUTHENTICATED',
+      message: 'Authentication required',
+    });
+  });
+
   it('handles network failure and returns UNAVAILABLE error', async () => {
     globalThis.fetch = vi.fn().mockRejectedValue(new Error('Failed to fetch'));
 

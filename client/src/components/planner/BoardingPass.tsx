@@ -202,6 +202,8 @@ export function BoardingPass(props: BoardingPassProps) {
           <p className="pass-saved-label">{t('planner.summary.savedPlacesLabel')}</p>
           {draftStatus === 'loading' ? (
             <p>{t('planner.summary.checkingDraft')}</p>
+          ) : draftStatus === 'signed-out' ? (
+            <p>{t('planner.summary.signInRequired')}</p>
           ) : draftStatus === 'error' ? (
             <p>{t('planner.summary.draftError')}</p>
           ) : savedPlaceIds.length > 0 ? (

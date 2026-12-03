@@ -55,6 +55,12 @@ export function PlannerWizard() {
       return;
     }
 
+    if (result.reason === 'unauthenticated') {
+      // The answers are already saved in this browser, so the planner resumes after sign-in.
+      navigate('/login', { state: { from: '/plan' } });
+      return;
+    }
+
     if (result.reason === 'validation') {
       headingRef.current?.focus();
     }
