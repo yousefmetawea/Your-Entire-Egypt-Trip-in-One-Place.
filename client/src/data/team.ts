@@ -2,7 +2,7 @@
  * Single source of truth for the /team page. Edit this file to change the team.
  *
  * Portraits
- * - Images live in client/public/images/team/ as a 4:5 crop in two sizes (640 and 320 wide).
+ * - Images live in client/public/images/team/ as a 4:5 crop in two sizes (320 and up to 960 wide; the illustrations are 720 wide, their original size).
  * - `kind` is 'photo' for a real photo and 'avatar' for an illustration the member picked. It only
  *   changes the alt text.
  * - Crop is handled in CSS (4:5, `focus` sets the focal point).
@@ -41,9 +41,14 @@ export interface TeamMember {
   skills?: readonly string[];
 }
 
-const portrait = (file: string, focus: string, kind: 'photo' | 'avatar'): TeamPhoto => ({
+const portrait = (
+  file: string,
+  focus: string,
+  kind: 'photo' | 'avatar',
+  width = 960,
+): TeamPhoto => ({
   src: `/images/team/${file}.jpg`,
-  srcSet: `/images/team/${file}-320.jpg 320w, /images/team/${file}.jpg 640w`,
+  srcSet: `/images/team/${file}-320.jpg 320w, /images/team/${file}.jpg ${width}w`,
   focus,
   kind,
 });
@@ -54,7 +59,7 @@ export const TEAM: readonly TeamMember[] = [
     name: { en: 'Yousef Metawea', ar: 'يوسف مطاوع' },
     role: { en: 'Team Leader & Full Stack Developer', ar: 'قائد الفريق ومطوّر Full Stack' },
     badge: { en: 'Open Source Contributor', ar: 'مساهم في المشاريع مفتوحة المصدر' },
-    photo: portrait('yousef-metawea', '50% 24%', 'photo'),
+    photo: portrait('yousef-metawea', '50% 30%', 'photo', 800),
     links: {
       linkedin: 'https://www.linkedin.com/in/yousef-metawea-bb0603322',
       github: 'https://github.com/yousefmetawea',
@@ -64,19 +69,19 @@ export const TEAM: readonly TeamMember[] = [
     id: 'habiba-hatem',
     name: { en: 'Habiba Hatem', ar: 'حبيبة حاتم' },
     role: { en: 'Backend', ar: 'Backend' },
-    photo: portrait('habiba', '50% 30%', 'photo'),
+    photo: portrait('habiba', '55% 32%', 'photo'),
   },
   {
     id: 'reem-sabry',
     name: { en: 'Reem Sabry', ar: 'ريم صبري' },
     role: { en: 'Front-end', ar: 'Front-end' },
-    photo: portrait('reem', '60% 35%', 'avatar'),
+    photo: portrait('reem', '75% 36%', 'avatar', 720),
   },
   {
     id: 'kholoud-mohamed',
     name: { en: 'Kholoud Mohamed', ar: 'خلود محمد' },
     role: { en: 'UI/UX', ar: 'UI/UX' },
-    photo: portrait('kholoud', '50% 35%', 'avatar'),
+    photo: portrait('kholoud', '42% 38%', 'avatar', 720),
   },
   {
     id: 'abdelrahman-mustafa',
@@ -85,7 +90,7 @@ export const TEAM: readonly TeamMember[] = [
       en: 'Project Planning & Management Specialist',
       ar: 'أخصائي تخطيط وإدارة المشاريع',
     },
-    photo: portrait('abdelrahman', '50% 28%', 'photo'),
+    photo: portrait('abdelrahman', '50% 30%', 'photo'),
   },
 ];
 
