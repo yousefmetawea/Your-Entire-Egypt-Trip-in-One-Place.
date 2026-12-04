@@ -1412,7 +1412,6 @@
     "roleLabel": "Role",
     "skillsLabel": "Skills",
     "photoAlt": "Portrait of {{name}}",
-    "placeholderAlt": "Portrait placeholder for {{name}}",
     "beyondEyebrow": "Beyond the Code",
     "beyondTitle": "More than lines of code.",
     "beyondText": "YourTrip is the result of collaboration, creativity, engineering and a shared vision. These are the real screens we built together.",
@@ -1447,6 +1446,9 @@
     },
     "finalTitle": "Built together. Ready to explore Egypt.",
     "finalText": "Discover Egypt. Your Way.",
-    "finalCta": "Start discovering"
+    "finalCta": "Start discovering",
+    "avatarAlt": "Illustrated avatar of {{name}}",
+    "linkedinLabel": "{{name}} on LinkedIn",
+    "githubLabel": "{{name}} on GitHub"
   }
 }

@@ -1419,7 +1419,6 @@
     "roleLabel": "الدور",
     "skillsLabel": "المهارات",
     "photoAlt": "صورة {{name}}",
-    "placeholderAlt": "صورة مؤقتة لـ {{name}}",
     "beyondEyebrow": "أبعد من الكود",
     "beyondTitle": "أكثر من مجرد أسطر برمجية.",
     "beyondText": "YourTrip ثمرة تعاون وإبداع وهندسة ورؤية مشتركة. هذه هي الشاشات الحقيقية التي بنيناها معًا.",
@@ -1454,6 +1453,9 @@
     },
     "finalTitle": "بنيناه معًا. جاهزون لاستكشاف مصر.",
     "finalText": "اكتشف مصر. على طريقتك.",
-    "finalCta": "ابدأ الاستكشاف"
+    "finalCta": "ابدأ الاستكشاف",
+    "avatarAlt": "صورة رمزية لـ {{name}}",
+    "linkedinLabel": "{{name}} على LinkedIn",
+    "githubLabel": "{{name}} على GitHub"
   }
 }

@@ -28,7 +28,6 @@ html[dir='rtl'] .team-eyebrow { letter-spacing: 0; font-size: 0.85rem; }
 /* ---------- portraits ---------- */
 .tp { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: inherit; background: var(--t-green); isolation: isolate; container-type: inline-size; }
 .tp__img { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(1) contrast(1.06) brightness(0.96); transition: filter 0.9s var(--t-ease); }
-.tp__img--pixel { image-rendering: pixelated; }
 .tp--color .tp__img { filter: grayscale(0) contrast(1.02) brightness(1); }
 .tp--placeholder { display: grid; place-items: center; color: var(--t-sage); background: linear-gradient(180deg, var(--t-green) 0%, var(--t-forest) 100%); }
 .tp__initials { position: relative; font-family: var(--font-display); font-size: clamp(2rem, 26cqw, 6rem); font-weight: 600; letter-spacing: 0.04em; color: var(--t-sage); opacity: 0.9; }
@@ -77,12 +76,16 @@ html[dir='rtl'] .ts__title { letter-spacing: 0; line-height: 1.3; }
 .tw__rail span { writing-mode: vertical-rl; transform: rotate(180deg); font-family: var(--font-display); font-weight: 600; font-size: 1rem; letter-spacing: 0.04em; color: var(--t-ivory); white-space: nowrap; }
 html[dir='rtl'] .tw__rail span { letter-spacing: 0; }
 .tw__panel.is-shown .tw__rail { opacity: 0; }
-.tw__info { position: absolute; z-index: 2; inset-inline: 0; inset-block-end: 0; padding: clamp(1.25rem, 2.4vw, 2.25rem); pointer-events: none; }
+.tw__info { position: absolute; z-index: 5; inset-inline: 0; inset-block-end: 0; padding: clamp(1.25rem, 2.4vw, 2.25rem); pointer-events: none; }
 .tw__count { display: flex; align-items: center; gap: 0.75rem; margin: 0 0 0.75rem; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.16em; font-variant-numeric: tabular-nums; color: var(--t-lime); direction: ltr; }
 html[dir='rtl'] .tw__count { justify-content: flex-end; }
 .tw__count::after { content: ''; width: 2.5rem; height: 1px; background: var(--t-lime); opacity: 0.7; }
 .tw__name { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(1.75rem, 3.1vw, 3rem); line-height: 1.05; letter-spacing: -0.025em; color: var(--t-ivory); text-wrap: balance; }
 html[dir='rtl'] .tw__name { letter-spacing: 0; line-height: 1.35; }
+.tw__badge { display: inline-block; margin: 0.7rem 0 0; padding: 0.3rem 0.8rem; border-radius: 999px; border: 1px solid rgba(182,206,103,0.6); background: rgba(16,28,21,0.6); color: var(--t-lime); font-size: 0.8rem; font-weight: 600; line-height: 1.3; }
+.tw__links { display: flex; gap: 0.6rem; margin: 1rem 0 0; padding: 0; list-style: none; position: relative; z-index: 6; pointer-events: auto; }
+.tw__links a { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; color: var(--t-ivory); background: rgba(16,28,21,0.72); border: 1px solid rgba(209,216,197,0.45); transition: background 0.25s, color 0.25s, border-color 0.25s; }
+.tw__links a:hover { background: var(--t-lime); color: var(--t-forest); border-color: var(--t-lime); }
 .tw__role { margin: 0.6rem 0 0; font-size: clamp(0.95rem, 1.3vw, 1.15rem); font-weight: 600; line-height: 1.4; color: var(--t-sage); }
 .tw__bio { margin: 0.8rem 0 0; max-width: 32rem; color: var(--t-sage); line-height: 1.6; font-size: 0.95rem; }
 .tw__skills { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.9rem 0 0; padding: 0; list-style: none; }

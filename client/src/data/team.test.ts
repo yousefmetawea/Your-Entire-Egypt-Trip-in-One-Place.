@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import en from '../i18n/locales/en.json';
 import ar from '../i18n/locales/ar.json';
@@ -19,31 +20,87 @@ describe('team data', () => {
     }
   });
 
-  it('maps the only real portrait to its owner and gives the rest the shared temporary image', () => {
-    const real = TEAM.filter((m) => m.photo && !m.photo.placeholder);
-    expect(real.map((m) => m.id)).toEqual(['yousef-metawea']);
-    expect(real[0]?.photo?.src).toBe('/images/team/yousef-hazem.jpg');
-    const temp = TEAM.filter((m) => m.photo?.placeholder);
-    expect(temp).toHaveLength(4);
-    expect(new Set(temp.map((m) => m.photo?.src))).toEqual(new Set(['/images/team/placeholder-cat.jpg']));
+  it('gives every member their own portrait with the right alt kind', () => {
+    const photos = TEAM.map((m) => m.photo);
+    expect(photos.every(Boolean)).toBe(true);
+    expect(new Set(photos.map((p) => p?.src)).size).toBe(5);
+    expect(TEAM.map((m) => [m.id, m.photo?.kind])).toEqual([
+      ['yousef-metawea', 'photo'],
+      ['habiba-hatem', 'photo'],
+      ['reem-sabry', 'avatar'],
+      ['kholoud-mohamed', 'avatar'],
+      ['abdelrahman-mustafa', 'photo'],
+    ]);
   });
 
-  it('marks every role except the team lead as a placeholder', () => {
-    expect(TEAM.filter((m) => m.roleIsPlaceholder).map((m) => m.id)).toEqual(TEAM.slice(1).map((m) => m.id));
+  it('uses the confirmed names and role lines', () => {
+    expect(TEAM[0]?.name).toEqual({ en: 'Yousef Metawea', ar: 'يوسف مطاوع' });
+    expect(TEAM.map((m) => m.role.en)).toEqual([
+      'Team Leader & Full Stack Developer',
+      'Backend',
+      'Front-end',
+      'UI/UX',
+      'Project Planning & Management Specialist',
+    ]);
+  });
+
+  it('shows the open source badge on the team leader only', () => {
+    expect(TEAM.filter((m) => m.badge).map((m) => m.id)).toEqual(['yousef-metawea']);
+    expect(TEAM[0]?.badge?.en).toBe('Open Source Contributor');
+    expect(TEAM[0]?.badge?.ar.trim()).not.toBe('');
+  });
+
+  it('shows social links on the team leader only', () => {
+    expect(TEAM.filter((m) => m.links).map((m) => m.id)).toEqual(['yousef-metawea']);
+    expect(TEAM[0]?.links).toEqual({
+      linkedin: 'https://www.linkedin.com/in/yousef-metawea-bb0603322',
+      github: 'https://github.com/yousefmetawea',
+    });
+  });
+
+  it('ships portrait files in both sizes and no old name spelling or placeholder wording', () => {
+    for (const m of TEAM) {
+      const src = m.photo?.src ?? '';
+      expect(existsSync(`public${src}`), src).toBe(true);
+      expect(existsSync(`public${src.replace('.jpg', '-320.jpg')}`), src).toBe(true);
+    }
+    const text = JSON.stringify([TEAM, en.team, ar.team]);
+    expect(text).not.toMatch(/متولي|placeholder|pending|مؤقت/i);
   });
 
   it('lists the journey steps in order, with no dates or completion claims', () => {
-    expect(JOURNEY.map((s) => s.id)).toEqual(['idea', 'research', 'design', 'frontend', 'backend', 'ai', 'final']);
+    expect(JOURNEY.map((s) => s.id)).toEqual([
+      'idea',
+      'research',
+      'design',
+      'frontend',
+      'backend',
+      'ai',
+      'final',
+    ]);
     expect(JOURNEY.every((s) => Object.keys(s).join() === 'id')).toBe(true);
   });
 
   it('has every translation key the page uses, in both languages', () => {
     const keys = [
-      ...['heroTitle', 'heroText', 'beyondTitle', 'builtTitle', 'finalTitle', 'finalText', 'finalCta', 'journeyTitle'].map((k) => `team.${k}`),
+      ...[
+        'heroTitle',
+        'heroText',
+        'beyondTitle',
+        'builtTitle',
+        'finalTitle',
+        'finalText',
+        'finalCta',
+        'journeyTitle',
+      ].map((k) => `team.${k}`),
       ...DISCIPLINES.map((d) => `team.disciplines.${d}`),
       ...JOURNEY.map((s) => `team.journey.${s.id}`),
       ...PROJECT_SHOTS.map((s) => `team.shot.${s.id}`),
       'nav.team',
+      'team.avatarAlt',
+      'team.photoAlt',
+      'team.linkedinLabel',
+      'team.githubLabel',
     ];
     for (const key of keys) {
       expect(lookup(en as Tree, key), `en ${key}`).toBeTypeOf('string');

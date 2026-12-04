@@ -19,8 +19,14 @@ function initials(name: string): string {
     .slice(0, 2);
 }
 
-/** Real photo when the member has one, otherwise the designed placeholder. Same crop either way. */
-export function TeamPortrait({ member, revealed = false, sizes, eager = false, className }: TeamPortraitProps) {
+/** The member's photo or avatar. Members without one get an initials tile with the same crop. */
+export function TeamPortrait({
+  member,
+  revealed = false,
+  sizes,
+  eager = false,
+  className,
+}: TeamPortraitProps) {
   const { t } = useTranslation();
   const pick = useLocalized();
   const name = pick(member.name);
@@ -30,11 +36,11 @@ export function TeamPortrait({ member, revealed = false, sizes, eager = false, c
     return (
       <div className={classes}>
         <img
-          className={`tp__img${member.photo.placeholder ? ' tp__img--pixel' : ''}`}
+          className="tp__img"
           src={member.photo.src}
           srcSet={member.photo.srcSet}
           sizes={sizes}
-          alt={t(member.photo.placeholder ? 'team.placeholderAlt' : 'team.photoAlt', { name })}
+          alt={t(member.photo.kind === 'avatar' ? 'team.avatarAlt' : 'team.photoAlt', { name })}
           loading={eager ? 'eager' : 'lazy'}
           decoding="async"
           draggable={false}
@@ -45,7 +51,11 @@ export function TeamPortrait({ member, revealed = false, sizes, eager = false, c
   }
 
   return (
-    <div className={`${classes} tp--placeholder`} role="img" aria-label={t('team.placeholderAlt', { name })}>
+    <div
+      className={`${classes} tp--placeholder`}
+      role="img"
+      aria-label={t('team.photoAlt', { name })}
+    >
       <span className="tp__initials" aria-hidden="true">
         <bdi>{initials(member.name.en)}</bdi>
       </span>
