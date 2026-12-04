@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { Place, Trip } from '../types';
 import { isServiceError, services } from '../services';
 
-export type TripLoadStatus = 'loading' | 'ready' | 'not-found' | 'error';
+export type TripLoadStatus = 'loading' | 'ready' | 'not-found' | 'error' | 'unauthenticated';
 
 export interface TripResult {
   trip: Trip | null;
@@ -41,8 +41,13 @@ export function useTrip(id: string): TripResult {
           return;
         }
 
-        const status: TripLoadStatus =
-          isServiceError(error) && error.code === 'NOT_FOUND' ? 'not-found' : 'error';
+        const status: TripLoadStatus = !isServiceError(error)
+          ? 'error'
+          : error.code === 'NOT_FOUND'
+            ? 'not-found'
+            : error.code === 'UNAUTHENTICATED'
+              ? 'unauthenticated'
+              : 'error';
 
         setState(emptyState(id, status));
       });

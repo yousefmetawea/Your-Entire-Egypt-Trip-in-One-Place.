@@ -86,7 +86,7 @@ const routes: RouteObject[] = [
             handle: {
               title: 'Your trip',
               description:
-                'Edit your itinerary built from the Cairo and Giza catalog. Changes save in this browser; no live prices or bookings.',
+                'Edit your itinerary built from the Cairo and Giza catalog. Changes save to your account and prices are estimates.',
             },
           },
           {

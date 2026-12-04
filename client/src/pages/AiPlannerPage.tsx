@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { AI_AREAS, AI_BUDGETS, AI_CATEGORIES, AI_LIMITS, AI_STYLES } from '../../ai-api/contract';
 import type {
   AiArea,
@@ -15,9 +15,19 @@ import { AiSparkIcon } from '../components/ai/AiSparkIcon';
 import { Reveal } from '../components/motion/Reveal';
 import { PlaceMedia } from '../components/places/PlaceMedia';
 import { Container } from '../components/ui/Container';
+import { useAuth } from '../context/useAuth';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { usePlaces } from '../hooks/useCatalog';
 import { buildFallbackPlan } from '../lib/ai/fallback';
+import {
+  PENDING_AI_PLAN_KEY,
+  clearPendingAiPlan,
+  readPendingAiPlan,
+  defaultAiStartDate,
+  saveAiPlanAsTrip,
+  type PendingAiPlan,
+} from '../lib/ai/saveAsTrip';
+import { getTodayIsoDate } from '../lib/date';
 import { getAreaLabelKey, getCategoryLabelKey, getDurationLabel } from '../lib/catalog';
 import { AiRequestError, requestAiPlan } from '../services/ai/aiApi';
 import type { Place } from '../types';
@@ -76,14 +86,71 @@ export default function AiPlannerPage() {
   const [style, setStyle] = useState<AiStyle>('balanced');
 
   const [loading, setLoading] = useState<'all' | number | null>(null);
-  const [result, setResult] = useState<Result | null>(null);
+  const [pending] = useState(() => readPendingAiPlan());
+  const [result, setResult] = useState<Result | null>(() =>
+    pending
+      ? {
+          source: pending.source,
+          summary: pending.summary,
+          days: pending.days,
+          warnings: pending.warnings,
+        }
+      : null,
+  );
   const [errorText, setErrorText] = useState('');
+  const [startDate, setStartDate] = useState(() => pending?.startDate ?? defaultAiStartDate());
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
+  const { user, isLoading: authLoading } = useAuth();
+  const navigate = useNavigate();
   const resultRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const requestRef = useRef<PlanRequest | null>(null);
 
   useEffect(() => () => abortRef.current?.abort(), []);
+
+  // A plan generated before signing in is kept in sessionStorage and cleared once shown.
+  useEffect(() => {
+    clearPendingAiPlan();
+  }, []);
+
+  async function saveAsTrip() {
+    if (!result || saving || authLoading) return;
+    setSaveError('');
+
+    if (!user) {
+      try {
+        const pending: PendingAiPlan = { ...result, startDate };
+        window.sessionStorage.setItem(PENDING_AI_PLAN_KEY, JSON.stringify(pending));
+      } catch {
+        // Without storage the plan is not kept; sign-in still works.
+      }
+      navigate('/login', { state: { from: '/ai-planner' } });
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const trip = await saveAiPlanAsTrip({
+        title: t('ai.planner.save.tripTitle'),
+        planDays: result.days,
+        startDate,
+        budget,
+        interests,
+        placesById: byId,
+      });
+      navigate(`/my-trip?trip=${encodeURIComponent(trip.id)}`);
+    } catch (error) {
+      if (error instanceof Error && 'code' in error && error.code === 'UNAUTHENTICATED') {
+        navigate('/login', { state: { from: '/ai-planner' } });
+        return;
+      }
+      setSaveError(t('ai.planner.save.error'));
+    } finally {
+      setSaving(false);
+    }
+  }
 
   function describeError(error: unknown): string {
     const code = error instanceof AiRequestError ? error.code : 'generic';
@@ -110,12 +177,18 @@ export default function AiPlannerPage() {
     setErrorText('');
     setLoading(dayIndex ?? 'all');
 
-    const base = dayIndex === undefined || !result ? currentRequest() : { ...(requestRef.current ?? currentRequest()) };
+    const base =
+      dayIndex === undefined || !result
+        ? currentRequest()
+        : { ...(requestRef.current ?? currentRequest()) };
     const request: PlanRequest =
       dayIndex !== undefined && result
         ? {
             ...base,
-            regenerate: { dayIndex, currentDays: result.days.map((day) => day.stops.map((stop) => stop.placeId)) },
+            regenerate: {
+              dayIndex,
+              currentDays: result.days.map((day) => day.stops.map((stop) => stop.placeId)),
+            },
           }
         : base;
     if (dayIndex === undefined) requestRef.current = request;
@@ -133,13 +206,20 @@ export default function AiPlannerPage() {
           ),
         });
       } else {
-        setResult({ source: 'ai', summary: response.summary, days: response.days, warnings: response.warnings });
+        setResult({
+          source: 'ai',
+          summary: response.summary,
+          days: response.days,
+          warnings: response.warnings,
+        });
       }
     } catch (error) {
       if (controller.signal.aborted) return;
       setErrorText(describeError(error));
       if (dayIndex !== undefined && result) {
-        setErrorText(`${describeError(error)} ${t('ai.planner.errors.dayFailed', { day: dayIndex + 1 })}`);
+        setErrorText(
+          `${describeError(error)} ${t('ai.planner.errors.dayFailed', { day: dayIndex + 1 })}`,
+        );
       } else {
         const fallback = buildFallbackPlan(places, request);
         if (fallback) {
@@ -178,7 +258,10 @@ export default function AiPlannerPage() {
           className="absolute inset-0 -z-10 bg-[radial-gradient(760px_360px_at_88%_-10%,rgba(182,206,103,0.20),transparent_70%),radial-gradient(620px_320px_at_10%_110%,rgba(182,206,103,0.08),transparent_70%)]"
         />
         <div aria-hidden="true" className="ai-hero-grid absolute inset-0 -z-10" />
-        <div aria-hidden="true" className="ai-hero-photo absolute inset-x-0 bottom-0 -z-10 h-[72%]" />
+        <div
+          aria-hidden="true"
+          className="ai-hero-photo absolute inset-x-0 bottom-0 -z-10 h-[72%]"
+        />
         <div aria-hidden="true" className="ai-hero-fade absolute inset-x-0 bottom-0 -z-10 h-24" />
         <Container>
           <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
@@ -187,7 +270,9 @@ export default function AiPlannerPage() {
                 <AiSparkIcon className="size-4" />
                 {t('ai.planner.eyebrow')}
               </p>
-              <h1 className="type-display mt-4 max-w-2xl text-[#F4F2E9]">{t('ai.planner.title')}</h1>
+              <h1 className="type-display mt-4 max-w-2xl text-[#F4F2E9]">
+                {t('ai.planner.title')}
+              </h1>
               <p className="mt-5 max-w-xl text-base leading-relaxed text-[#F4F2E9]/75">
                 {t('ai.planner.subtitle')}
               </p>
@@ -278,7 +363,9 @@ export default function AiPlannerPage() {
                     />
                     <span className="ai-style__dot" aria-hidden="true" />
                     <span className="font-medium">{t(`ai.planner.form.styles.${item}`)}</span>
-                    <span className="ai-style__hint">{t(`ai.planner.form.styles.${item}Hint`)}</span>
+                    <span className="ai-style__hint">
+                      {t(`ai.planner.form.styles.${item}Hint`)}
+                    </span>
                   </label>
                 ))}
               </div>
@@ -291,7 +378,11 @@ export default function AiPlannerPage() {
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {AI_CATEGORIES.map((item) => (
-                  <Chip key={item} active={interests.includes(item)} onClick={() => setInterests(toggle(interests, item))}>
+                  <Chip
+                    key={item}
+                    active={interests.includes(item)}
+                    onClick={() => setInterests(toggle(interests, item))}
+                  >
                     {t(getCategoryLabelKey(item))}
                   </Chip>
                 ))}
@@ -356,6 +447,15 @@ export default function AiPlannerPage() {
               onRegenerateDay={(index) => void generate(index)}
               onRetryAi={() => void generate()}
               onEdit={scrollToForm}
+              save={{
+                startDate,
+                minDate: getTodayIsoDate(),
+                onStartDateChange: setStartDate,
+                onSave: () => void saveAsTrip(),
+                saving,
+                error: saveError,
+                signedIn: Boolean(user),
+              }}
             />
           ) : null}
 
@@ -381,7 +481,9 @@ function EmptyState({ places }: { places: Place[] }) {
           <h2 id="ai-empty-title" className="type-section mt-2 text-[#101C15]">
             {t('ai.planner.empty.title')}
           </h2>
-          <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-[#3B4A3F]">{t('ai.planner.empty.body')}</p>
+          <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-[#3B4A3F]">
+            {t('ai.planner.empty.body')}
+          </p>
 
           <ul className="ai-empty__notes">
             {['note1', 'note2', 'note3'].map((key, index) => (
@@ -436,6 +538,7 @@ function ResultView({
   onRegenerateDay,
   onRetryAi,
   onEdit,
+  save,
 }: {
   result: Result;
   byId: Map<string, Place>;
@@ -445,6 +548,15 @@ function ResultView({
   onRegenerateDay: (index: number) => void;
   onRetryAi: () => void;
   onEdit: () => void;
+  save: {
+    startDate: string;
+    minDate: string;
+    onStartDateChange: (value: string) => void;
+    onSave: () => void;
+    saving: boolean;
+    error: string;
+    signedIn: boolean;
+  };
 }) {
   const { t } = useTranslation();
   const busy = loading !== null;
@@ -463,7 +575,11 @@ function ResultView({
         <div className="flex flex-wrap items-center gap-2">
           <span className={`ai-source ${result.source === 'ai' ? 'is-ai' : ''}`}>
             <span className="ai-source__dot" aria-hidden="true" />
-            {t(result.source === 'ai' ? 'ai.planner.banner.shortAi' : 'ai.planner.banner.shortFallback')}
+            {t(
+              result.source === 'ai'
+                ? 'ai.planner.banner.shortAi'
+                : 'ai.planner.banner.shortFallback',
+            )}
           </span>
           <button type="button" disabled={busy} onClick={onEdit} className="ai-ghost">
             {t('ai.planner.result.edit')}
@@ -474,7 +590,11 @@ function ResultView({
             onClick={result.source === 'ai' ? onRegenerateAll : onRetryAi}
             className="ai-ghost"
           >
-            {t(result.source === 'ai' ? 'ai.planner.result.regenerateAll' : 'ai.planner.result.tryAi')}
+            {t(
+              result.source === 'ai'
+                ? 'ai.planner.result.regenerateAll'
+                : 'ai.planner.result.tryAi',
+            )}
           </button>
         </div>
       </div>
@@ -487,9 +607,7 @@ function ResultView({
         <p className="ai-note">{t('ai.planner.banner.warnings')}</p>
       ) : null}
 
-      {result.summary ? (
-        <p className="ai-result-summary">{result.summary}</p>
-      ) : null}
+      {result.summary ? <p className="ai-result-summary">{result.summary}</p> : null}
 
       <ol className="ai-days-list">
         {result.days.map((day, dayIndex) => (
@@ -502,7 +620,9 @@ function ResultView({
                     {day.title ? <h3 className="ai-day__title">{day.title}</h3> : null}
                   </div>
                   <div className="ai-day__actions">
-                    <span className="ai-day__count">{t('ai.planner.result.stops', { count: day.stops.length })}</span>
+                    <span className="ai-day__count">
+                      {t('ai.planner.result.stops', { count: day.stops.length })}
+                    </span>
                     <button
                       type="button"
                       disabled={busy}
@@ -537,6 +657,46 @@ function ResultView({
           </li>
         ))}
       </ol>
+
+      <section className="ai-save" aria-labelledby="ai-save-title">
+        <div>
+          <h3 id="ai-save-title" className="ai-save__title">
+            {t('ai.planner.save.title')}
+          </h3>
+          <p className="ai-save__hint">
+            {t(save.signedIn ? 'ai.planner.save.hint' : 'ai.planner.save.hintSignedOut')}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="flex flex-col gap-1 text-sm">
+            <span className="ai-save__label">{t('ai.planner.save.startDate')}</span>
+            <input
+              type="date"
+              value={save.startDate}
+              min={save.minDate}
+              onChange={(event) => {
+                if (event.target.value) save.onStartDateChange(event.target.value);
+              }}
+              className="ai-save__date"
+            />
+          </label>
+          <button
+            type="button"
+            disabled={busy || save.saving}
+            onClick={save.onSave}
+            className="ai-save__button"
+          >
+            {save.saving
+              ? t('ai.planner.save.saving')
+              : t(save.signedIn ? 'ai.planner.save.button' : 'ai.planner.save.buttonSignedOut')}
+          </button>
+        </div>
+        {save.error ? (
+          <p role="alert" className="ai-save__error">
+            {save.error}
+          </p>
+        ) : null}
+      </section>
     </div>
   );
 }
@@ -556,7 +716,8 @@ function StopRow({
 }) {
   const { t } = useTranslation();
   const name = lang === 'ar' && place.name.ar ? place.name.ar : place.name.en;
-  const desc = (lang === 'ar' && place.description?.ar ? place.description.ar : place.description?.en) ?? '';
+  const desc =
+    (lang === 'ar' && place.description?.ar ? place.description.ar : place.description?.en) ?? '';
   const snippet = desc.length > 150 ? `${desc.slice(0, 149).trimEnd()}…` : desc;
   const duration = getDurationLabel(place.avgVisitMinutes);
   return (
@@ -577,9 +738,16 @@ function StopRow({
         </p>
         {snippet ? <p className="ai-stop__desc">{snippet}</p> : null}
         <div className="ai-stop__meta">
-          {duration ? <span>{t('ai.planner.result.visit', { duration: t(duration.key, duration.values) })}</span> : null}
+          {duration ? (
+            <span>
+              {t('ai.planner.result.visit', { duration: t(duration.key, duration.values) })}
+            </span>
+          ) : null}
           <Link to={`/places/${place.slug}`} className="ai-stop__link">
-            {t('ai.planner.result.viewPlace')} <span aria-hidden="true" className="inline-block rtl:rotate-180">→</span>
+            {t('ai.planner.result.viewPlace')}{' '}
+            <span aria-hidden="true" className="inline-block rtl:rotate-180">
+              →
+            </span>
           </Link>
         </div>
       </div>

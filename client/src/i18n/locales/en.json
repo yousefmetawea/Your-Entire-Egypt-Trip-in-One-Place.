@@ -1238,6 +1238,20 @@
       "noPhoto": "No photo for this day",
       "notes": "Your notes",
       "spend": "Estimated spend"
+    },
+    "errors": {
+      "eyebrow": "Unable to load",
+      "title": "Something went wrong",
+      "retry": "Try again",
+      "load": "We couldn’t load your trips. Please try again.",
+      "cancelTrip": "We couldn’t cancel this trip. Please try again.",
+      "cancelRequest": "We couldn’t cancel this request. Please try again.",
+      "savedPlaces": "We couldn’t update your saved places. Please try again.",
+      "savePlace": "We couldn’t save this place. Please try again."
+    },
+    "notices": {
+      "tripCancelled": "Trip cancelled.",
+      "requestCancelled": "Transfer request cancelled."
     }
   },
   "ai": {
@@ -1339,6 +1353,17 @@
         "previewTag": "Example",
         "previewTitle": "What a day looks like",
         "previewNote": "Every stop is a real place from Discover. Your plan is built from these."
+      },
+      "save": {
+        "title": "Keep this plan",
+        "hint": "Save it as a trip you can open, edit and print from My Trip.",
+        "hintSignedOut": "Sign in to save it as a trip. This plan is kept while you sign in.",
+        "startDate": "Trip starts on",
+        "button": "Save as my trip",
+        "buttonSignedOut": "Sign in to save",
+        "saving": "Saving…",
+        "tripTitle": "My AI trip",
+        "error": "We couldn’t save this plan. Please try again."
       }
     },
     "ask": {

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Accommodation, BookingRequest, Place, Trip } from '../types';
+import i18n from '../i18n';
 import { services } from '../services';
 import {
   calculateBudgetAnalytics,
@@ -57,8 +58,8 @@ export function useMyTripDashboard(preferredTripId: string | null = null) {
           ? prev
           : pickDefaultTripId(fetchedTrips, preferredRef.current),
       );
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to load dashboard data.');
+    } catch {
+      setError(i18n.t('myTrip.errors.load'));
     } finally {
       setLoading(false);
     }
@@ -84,9 +85,9 @@ export function useMyTripDashboard(preferredTripId: string | null = null) {
         setSelectedTripId(pickDefaultTripId(fetchedTrips, preferredRef.current));
         setLoading(false);
       })
-      .catch((err: unknown) => {
+      .catch(() => {
         if (!active) return;
-        setError(err instanceof Error ? err.message : 'Failed to load dashboard data.');
+        setError(i18n.t('myTrip.errors.load'));
         setLoading(false);
       });
 
@@ -179,10 +180,10 @@ export function useMyTripDashboard(preferredTripId: string | null = null) {
     try {
       const updated = await services.trips.update(tripId, { status: 'cancelled' });
       setTrips((prev) => prev.map((t) => (t.id === tripId ? updated : t)));
-      setActionNotice('Trip status updated to cancelled.');
+      setActionNotice(i18n.t('myTrip.notices.tripCancelled'));
       notifyStoreUpdated();
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to cancel trip.');
+    } catch {
+      setError(i18n.t('myTrip.errors.cancelTrip'));
     } finally {
       setActionLoading(false);
     }
@@ -193,10 +194,10 @@ export function useMyTripDashboard(preferredTripId: string | null = null) {
     try {
       const cancelled = await services.bookingRequests.cancel(requestId);
       setBookingRequests((prev) => prev.map((r) => (r.id === requestId ? cancelled : r)));
-      setActionNotice('Transfer request was cancelled.');
+      setActionNotice(i18n.t('myTrip.notices.requestCancelled'));
       notifyStoreUpdated();
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to cancel booking request.');
+    } catch {
+      setError(i18n.t('myTrip.errors.cancelRequest'));
     } finally {
       setActionLoading(false);
     }
@@ -226,8 +227,8 @@ export function useMyTripDashboard(preferredTripId: string | null = null) {
         }
         setTrips((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
         notifyStoreUpdated();
-      } catch (err: unknown) {
-        setError(err instanceof Error ? err.message : 'Failed to update saved places.');
+      } catch {
+        setError(i18n.t('myTrip.errors.savedPlaces'));
       } finally {
         setActionLoading(false);
       }
@@ -247,8 +248,8 @@ export function useMyTripDashboard(preferredTripId: string | null = null) {
         });
         setTrips((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
         notifyStoreUpdated();
-      } catch (err: unknown) {
-        setError(err instanceof Error ? err.message : 'Failed to save place.');
+      } catch {
+        setError(i18n.t('myTrip.errors.savePlace'));
       } finally {
         setActionLoading(false);
       }

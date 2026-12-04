@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useParams } from 'react-router';
+import { Navigate, useLocation, useParams } from 'react-router';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useTrip } from '../hooks/useTrip';
 import { ItineraryBuilder } from '../components/trip-builder/ItineraryBuilder';
@@ -9,6 +9,7 @@ import { TripStates } from '../components/trips/TripStates';
 export default function TripPage() {
   const { t } = useTranslation();
   const { id = '' } = useParams<{ id: string }>();
+  const location = useLocation();
   const { trip, places, status, retry } = useTrip(id);
 
   const metaTitle = trip
@@ -24,6 +25,10 @@ export default function TripPage() {
 
   if (status === 'loading') {
     return <TripSkeleton />;
+  }
+
+  if (status === 'unauthenticated') {
+    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   }
 
   if (status === 'error') {

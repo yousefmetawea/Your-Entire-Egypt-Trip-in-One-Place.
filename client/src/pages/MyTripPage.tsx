@@ -41,7 +41,6 @@ export default function MyTripPage() {
     cancelBookingRequest,
     removeSavedPlace,
     reload,
-    resetLocalData,
     dismissNotice,
   } = useMyTripDashboard(preferredTripId);
 
@@ -65,16 +64,15 @@ export default function MyTripPage() {
       <div className="w-full max-w-[1440px] mx-auto px-gutter-sm md:px-margin-md lg:px-margin-lg py-space-2xl pt-32">
         <div className="max-w-xl mx-auto p-space-xl rounded-[24px] bg-surface-container-lowest border border-danger/30 text-center flex flex-col items-center justify-center gap-space-md shadow-sm">
           <span className="type-label-sm uppercase tracking-widest text-danger font-semibold">
-            Unable to Load Dashboard
+            {t('myTrip.errors.eyebrow')}
           </span>
-          <h2 className="font-serif text-2xl text-primary font-medium">Something went wrong</h2>
+          <h2 className="font-serif text-2xl text-primary font-medium">
+            {t('myTrip.errors.title')}
+          </h2>
           <p className="type-body text-xs text-on-surface-variant max-w-md">{error}</p>
           <div className="flex flex-wrap items-center justify-center gap-space-sm pt-space-xs">
             <Button variant="primary" onClick={reload}>
-              Try Again
-            </Button>
-            <Button variant="ghost" onClick={resetLocalData}>
-              Reset Local Data
+              {t('myTrip.errors.retry')}
             </Button>
           </div>
         </div>
